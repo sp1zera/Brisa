@@ -1,0 +1,79 @@
+name: Gerar IPA
+on: workflow_dispatch
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Compilar
+        run: |
+          cat > App.swift <<'SWIFT'
+          import SwiftUI
+          import WebKit
+          import AVFoundation
+
+          @main struct Brisa: App {
+            init() {
+              try? AVAudioSession.sharedInstance().setCategory(.playback)
+            }
+            var body: some Scene {
+              WindowGroup { Web().ignoresSafeArea().preferredColorScheme(.dark) }
+            }
+          }
+
+          struct Web: UIViewRepresentable {
+            func makeCoordinator() -> Dialogs { Dialogs() }
+            func makeUIView(context: Context) -> WKWebView {
+              let config = WKWebViewConfiguration()
+              config.allowsInlineMediaPlayback = true
+              config.mediaTypesRequiringUserActionForPlayback = []
+              let web = WKWebView(frame: .zero, configuration: config)
+              web.uiDelegate = context.coordinator
+              web.scrollView.contentInsetAdjustmentBehavior = .never
+              web.load(URLRequest(url: URL(string: "https://sp1zera.github.io/Brisa/")!))
+              return web
+            }
+            func updateUIView(_ web: WKWebView, context: Context) {}
+          }
+
+          final class Dialogs: NSObject, WKUIDelegate {
+            func show(_ alert: UIAlertController) -> Bool {
+              let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+              guard let root = scene?.windows.first?.rootViewController else { return false }
+              root.present(alert, animated: true)
+              return true
+            }
+            func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                         initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+              let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+              a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+              if !show(a) { completionHandler() }
+            }
+            func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                         initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+              let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+              a.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in completionHandler(false) })
+              a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+              if !show(a) { completionHandler(false) }
+            }
+          }
+          SWIFT
+
+          mkdir -p Payload/Brisa.app
+          xcrun -sdk iphoneos swiftc -parse-as-library -target arm64-apple-ios16.0 App.swift -o Payload/Brisa.app/Brisa
+
+          P=Payload/Brisa.app/Info.plist
+          plutil -create xml1 $P
+          plutil -insert CFBundleExecutable -string Brisa $P
+          plutil -insert CFBundleIdentifier -string com.sp1zera.brisa $P
+          plutil -insert CFBundleName -string Brisa $P
+          plutil -insert CFBundlePackageType -string APPL $P
+          plutil -insert CFBundleShortVersionString -string 1.0 $P
+          plutil -insert CFBundleVersion -string 1 $P
+          plutil -insert MinimumOSVersion -string 16.0 $P
+          plutil -insert UIDeviceFamily -json '[1]' $P
+          plutil -insert UILaunchScreen -json '{}' $P
+          zip -qr Brisa.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Brisa-ipa
+          path: Brisa.ipa
