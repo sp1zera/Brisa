@@ -72,6 +72,12 @@ jobs:
           plutil -insert MinimumOSVersion -string 16.0 $P
           plutil -insert UIDeviceFamily -json '[1]' $P
           plutil -insert UILaunchScreen -json '{}' $P
+                    curl -fsSL -o icon.png https://raw.githubusercontent.com/sp1zera/Brisa/main/IMG_2678.png
+          mkdir -p Assets.xcassets/AppIcon.appiconset
+          cp icon.png Assets.xcassets/AppIcon.appiconset/icon.png
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > Assets.xcassets/AppIcon.appiconset/Contents.json
+          xcrun actool Assets.xcassets --compile Payload/Brisa.app --platform iphoneos --minimum-deployment-target 16.0 --app-icon AppIcon --output-partial-info-plist icon.plist
+          /usr/libexec/PlistBuddy -c "Merge icon.plist" $P
           zip -qr Brisa.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
