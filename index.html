@@ -488,6 +488,17 @@ const tabs = { home, discover: () => { discover = {}; discoverPage(); }, library
 document.querySelectorAll('nav button').forEach(b => b.onclick = tabs[b.dataset.t]);
 loadProfile();
 if (profiles.length > 1) who(); else home();
+// Instala o Cinemeta (catálogo e busca) uma única vez.
+(async () => {
+  const url = 'https://v3-cinemeta.strem.io/manifest.json';
+  if (load('brisa.cinemeta', false) || addons.some(a => a.url === url)) return;
+  try {
+    const manifest = await json(url);
+    addons = addons.concat({ url, manifest });
+    store('brisa.addons', addons); store('brisa.cinemeta', true);
+    if (lastTab === 'home' && !playing && profiles.length === 1) home();
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
