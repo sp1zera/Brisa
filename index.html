@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Brisa">
+<meta name="theme-color" content="#0b1215">
+<title>Brisa</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1215;color:#eaf4f4;font:16px -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:720px;margin:auto}
+h1{color:#4fd1c5;margin:20px 0}h2{margin:16px 0 8px}
+button,input,textarea{font:inherit;border-radius:12px;border:1px solid #243238;background:#141f24;color:inherit;padding:12px}
+input,textarea{width:100%;margin:6px 0}
+textarea{min-height:140px}
+button{cursor:pointer}
+.p{background:#4fd1c5;color:#06201d;border:0;font-weight:600}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.row>*{flex:1}
+.item{display:block;width:100%;text-align:left;margin:8px 0}
+.item small{display:block;color:#8aa3a8;margin-top:4px}
+select{font:inherit;border-radius:12px;background:#141f24;color:inherit;padding:12px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{padding:0;overflow:hidden;font-size:13px;text-align:left}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#243238}
+.card span{display:block;padding:6px}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+#msg{color:#ffb4a9;min-height:1.2em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Brisa</h1>
+<div class="row"><button id="bhome">Início</button><button id="baddons">Addons</button></div>
+<div id="player" hidden>
+  <video id="v" controls playsinline></video>
+  <p id="now"></p>
+  <div class="row"><button id="prev">‹ Anterior</button><button class="p" id="next">Próximo ›</button></div>
+</div>
+<p id="msg"></p>
+<div id="page"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const v = $('v'), page = $('page');
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const store = (k, x) => { try { localStorage.setItem(k, JSON.stringify(x)); } catch (e) { say('Não foi possível salvar neste navegador.'); } };
+let addons = load('brisa.addons', []), hist = load('brisa.hist', {});
+let token = 0, playing = null, lastSave = 0;
+const say = t => $('msg').textContent = t || '';
+const safe = u => typeof u === 'string' && /^https:\/\//i.test(u);
+const enc = encodeURIComponent;
+function el(tag, text, cls, fn) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  if (fn) n.onclick = fn;
+  return n;
+}
+async function json(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const api = (a, path) => json(a.url.replace(/\/manifest\.json.*$/, '') + '/' + path + '.json');
+function supports(a, res, type, id) {
+  return (a.manifest.resources || []).some(r => {
+    const o = typeof r === 'string' ? { name: r } : r;
+    const types = o.types || a.manifest.types || [], pre = o.idPrefixes || a.manifest.idPrefixes;
+    return o.name === res && types.includes(type) && (!pre || pre.some(p => id.startsWith(p)));
+  });
+}
+function reset() { say(''); page.replaceChildren(); scrollTo(0, 0); return ++token; }
+function stop() {
+  saveTime(); playing = null;
+  v.pause(); v.removeAttribute('src'); v.replaceChildren(); v.load();
+  $('player').hidden = true;
+}
+function card(m) {
+  const b = el('button', '', 'card', () => detail(m));
+  const img = el('img'); if (safe(m.poster)) img.src = m.poster; img.alt = ''; img.loading = 'lazy';
+  b.append(img, el('span', m.name));
+  return b;
+}
+function home() {
+  stop(); const t = reset();
+  if (!addons.length) return page.append(el('p', 'Nenhum addon ainda. Toque em Addons e cole o link do manifest.json.'));
+  const q = el('input'); q.placeholder = 'Buscar e apertar Enter'; q.type = 'search';
+  q.onkeydown = e => { if (e.key === 'Enter' && q.value.trim()) search(q.value.trim()); };
+  page.append(q);
+  const seen = Object.values(hist).sort((a, b) => b.at - a.at).slice(0, 5);
+  if (seen.length) page.append(el('h2', 'Continuar assistindo'));
+  seen.forEach(h => page.append(el('button', h.meta.name + ' · ' + h.label, 'item', () => detail(h.meta))));
+  for (const a of addons) for (const c of a.manifest.catalogs || []) {
+    if ((c.extra || []).some(x => x.isRequired) || (c.extraRequired || []).length) continue;
+    row(t, (c.name || c.id) + ' · ' + c.type, a, 'catalog/' + enc(c.type) + '/' + enc(c.id));
+  }
+}
+function row(t, title, a, path) {
+  const box = el('div');
+  page.append(box);
+  api(a, path).then(d => {
+    if (t !== token || !d.metas || !d.metas.length) return;
+    const g = el('div', '', 'grid');
+    g.append(...d.metas.slice(0, 12).map(card));
+    box.append(el('h2', title), g);
+  }).catch(() => { if (t === token) box.append(el('p', 'Falhou ao carregar: ' + title)); });
+}
+function search(q) {
+  const t = reset();
+  page.append(el('h2', 'Resultados: ' + q));
+  let n = 0;
+  for (const a of addons) for (const c of a.manifest.catalogs || []) {
+    const ok = (c.extra || []).some(x => x.name === 'search') || (c.extraSupported || []).includes('search');
+    if (ok) { n++; row(t, (c.name || c.id) + ' · ' + c.type, a, 'catalog/' + enc(c.type) + '/' + enc(c.id) + '/search=' + enc(q)); }
+  }
+  if (!n) say('Nenhum addon instalado tem busca.');
+}
+async function detail(m) {
+  stop(); const t = reset();
+  say('Carregando…');
+  let meta = m;
+  for (const a of addons.filter(a => supports(a, 'meta', m.type, m.id))) {
+    try { const d = await api(a, 'meta/' + enc(m.type) + '/' + enc(m.id)); if (d.meta) { meta = d.meta; break; } } catch (e) {}
+    if (t !== token) return;
+  }
+  if (t !== token) return;
+  say('');
+  const info = { id: m.id, type: m.type, name: meta.name || m.name, poster: meta.poster || m.poster };
+  page.append(el('h2', info.name), el('p', meta.description || ''));
+  const eps = (meta.videos || []).slice().sort((a, b) =>
+    ((a.season || 999) - (b.season || 999)) || ((a.episode || a.number || 0) - (b.episode || b.number || 0)));
+  if (!eps.length) return page.append(el('button', '▶ Ver fontes', 'p item', () => sources(info, [{ id: m.id }], 0)));
+  const sel = el('select'), list = el('div'), h = hist[m.id];
+  const name = s => s === 0 ? 'Especiais' : 'Temporada ' + s;
+  [...new Set(eps.map(e => e.season ?? 1))].forEach(s => { const o = el('option', name(s)); o.value = s; sel.append(o); });
+  const saved = h && eps.find(e => e.id === h.video);
+  sel.value = saved ? saved.season ?? 1 : eps.find(e => e.season !== 0)?.season ?? 1;
+  const draw = () => list.replaceChildren(...eps.map((e, i) => [e, i]).filter(([e]) => String(e.season ?? 1) === sel.value)
+    .map(([e, i]) => el('button', (h && h.video === e.id ? '▶ ' : '') + label(e), 'item', () => sources(info, eps, i))));
+  sel.onchange = draw; draw();
+  page.append(sel, list);
+}
+const label = e => (e.episode || e.number ? 'T' + (e.season ?? 1) + 'E' + (e.episode || e.number) + ' ' : '') + (e.title || e.name || '');
+async function streamsFor(type, id) {
+  const found = await Promise.all(addons.filter(a => supports(a, 'stream', type, id)).map(a =>
+    api(a, 'stream/' + enc(type) + '/' + enc(id))
+      .then(d => (d.streams || []).map(s => ({ ...s, from: a.manifest.name })))
+      .catch(() => [])));
+  return found.flat();
+}
+// Safari só toca links diretos; torrent (infoHash) não funciona num web app.
+const playable = s => safe(s.url);
+async function sources(info, eps, i, group) {
+  saveTime();
+  const t = reset();
+  say('Procurando fontes…');
+  const all = await streamsFor(info.type, eps[i].id);
+  if (t !== token) return;
+  const ok = all.filter(playable);
+  say(ok.length ? '' : all.length ? 'As fontes encontradas não tocam no navegador (ex.: torrent).' : 'Nenhuma fonte encontrada.');
+  page.append(el('button', '‹ Episódios', 'item', () => detail(info)));
+  page.append(...ok.map(s => el('button', (s.from || '') + ' · ' + (s.name || '') + ' ' + (s.title || s.description || ''), 'item', () => play(info, eps, i, s))));
+  // Na troca de episódio, escolhe sozinho uma fonte do mesmo grupo.
+  if (group !== undefined && ok.length) play(info, eps, i, ok.find(s => s.behaviorHints?.bingeGroup === group) || ok[0]);
+}
+function play(info, eps, i, s) {
+  saveTime();
+  const e = eps[i], h = hist[info.id];
+  playing = { info, eps, i, group: s.behaviorHints?.bingeGroup ?? null };
+  $('player').hidden = false;
+  $('now').textContent = info.name + ' · ' + (label(e) || '');
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === eps.length - 1;
+  v.replaceChildren();
+  v.src = s.url;
+  const start = h && h.video === e.id ? h.t : 0;
+  v.onloadedmetadata = () => { if (start) v.currentTime = start; };
+  v.play().catch(() => {});
+  hist[info.id] = { meta: info, video: e.id, label: label(e) || 'Filme', t: start, at: Date.now() };
+  store('brisa.hist', hist);
+  scrollTo(0, 0);
+  subtitles(info.type, e.id, playing);
+}
+async function subtitles(type, id, mine) {
+  for (const a of addons.filter(a => supports(a, 'subtitles', type, id))) {
+    try {
+      const d = await api(a, 'subtitles/' + enc(type) + '/' + enc(id));
+      const s = (d.subtitles || []).find(x => /^(pob|pt|por|pt-br)$/i.test(x.lang) && safe(x.url));
+      if (!s) continue;
+      let text = await (await fetch(s.url)).text();
+      if (playing !== mine) return;
+      if (!text.startsWith('WEBVTT')) text = 'WEBVTT\n\n' + text.replace(/(\d\d:\d\d:\d\d),(\d{3})/g, '$1.$2');
+      const tr = el('track');
+      tr.kind = 'subtitles'; tr.label = 'Português'; tr.srclang = 'pt';
+      tr.src = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+      v.append(tr); tr.track.mode = 'showing';
+      return;
+    } catch (e) {}
+  }
+}
+function saveTime() {
+  if (!playing || !v.duration || v.currentTime < 5) return;
+  const h = hist[playing.info.id];
+  if (!h) return;
+  h.t = v.currentTime / v.duration > 0.92 ? 0 : v.currentTime;
+  h.at = Date.now();
+  store('brisa.hist', hist);
+}
+const go = d => { if (!playing) return; const { info, eps, i, group } = playing; if (eps[i + d]) sources(info, eps, i + d, group); };
+v.ontimeupdate = () => { if (Date.now() - lastSave > 5000) { lastSave = Date.now(); saveTime(); } };
+v.onpause = saveTime;
+v.onended = () => go(1);
+v.onerror = () => { if (v.getAttribute('src')) say('Não consegui tocar essa fonte. Tente outra (MP4 ou HLS).'); };
+addEventListener('pagehide', saveTime);
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('bhome').onclick = home;
+function manage() {
+  stop(); reset();
+  const input = el('input'); input.placeholder = 'https://.../manifest.json'; input.autocapitalize = 'off';
+  const add = el('button', 'Instalar addon', 'p item', async () => {
+    const url = input.value.trim().replace(/^stremio:\/\//i, 'https://');
+    if (!safe(url) || !/\/manifest\.json(\?.*)?$/.test(url)) return say('O link precisa ser https e terminar em manifest.json.');
+    say('Instalando…');
+    try {
+      const manifest = await json(url);
+      if (!manifest.id || !manifest.resources) throw 0;
+      addons = addons.filter(a => a.url !== url).concat({ url, manifest });
+      store('brisa.addons', addons); manage();
+    } catch (e) { say('Não consegui ler esse addon.'); }
+  });
+  page.append(el('h2', 'Addons'), input, add);
+  addons.forEach(a => page.append(el('button', (a.manifest.name || a.url) + ' · toque para remover', 'item', () => {
+    if (confirm('Remover ' + a.manifest.name + '?')) { addons = addons.filter(x => x !== a); store('brisa.addons', addons); manage(); }
+  })));
+}
+$('baddons').onclick = manage;
+home();
+</script>
+</body>
+</html>
