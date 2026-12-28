@@ -627,27 +627,82 @@ function wake() {
   $('player').classList.remove('clean'); clearTimeout(hideTimer);
   hideTimer = setTimeout(() => { if (!v.paused) $('player').classList.add('clean'); }, 3500);
 }
+
 function play(info, eps, i, s) {
   saveTime();
-  const e = eps[i], h = hist[info.id];
-  playing = { info, eps, i, group: s.behaviorHints?.bingeGroup ?? null };
-  current = s; tried.add(s);
-  $('player').hidden = false; $('perr').textContent = ''; wake();
+
+  const e = eps[i];
+  const h = hist[info.id];
+  const mine = { info, eps, i, group: s.behaviorHints?.bingeGroup ?? null };
+
+  playing = mine;
+  current = s;
+  tried.add(s);
+
+  $('player').hidden = false;
+  $('perr').textContent = '';
   $('srcs').hidden = false;
   $('now').textContent = info.name;
   $('sub').textContent = fullLabel(e);
   $('prev').hidden = $('next').hidden = eps.length < 2;
   $('prev').disabled = i === 0;
   $('next').disabled = i === eps.length - 1;
+
+  wake();
+
+  // Limpa a reprodução anterior
+  v.pause();
+  v.removeAttribute('src');
   v.replaceChildren();
+  v.load();
+
+  const start = h?.eps?.[e.id]?.t ??
+    (h?.video === e.id ? h.t : 0);
+
+  v.onloadedmetadata = () => {
+    if (playing !== mine) return;
+
+    if (start > 0 && start < v.duration) {
+      v.currentTime = start;
+    }
+  };
+
+  // Carrega a nova fonte
   v.src = s.url;
-  const start = h?.eps?.[e.id]?.t ?? (h?.video === e.id ? h.t : 0);
-  v.onloadedmetadata = () => { if (start) v.currentTime = start; };
-  v.play().catch(() => {});
-  hist[info.id] = { meta: info, video: e.id, label: label(e) || 'Filme', t: start, p: h?.eps?.[e.id]?.p || 0, eps: h?.eps || {}, at: Date.now() };
+  v.load();
+
+  v.play().catch(err => {
+    if (playing !== mine) return;
+
+    if (err.name === 'NotAllowedError') {
+      $('perr').textContent =
+        'Toque no botão Play para iniciar o vídeo.';
+    } else if (err.name === 'NotSupportedError') {
+      $('perr').textContent =
+        'Formato não suportado pelo Safari. Tente outra fonte.';
+    } else {
+      $('perr').textContent =
+        'Não foi possível iniciar a reprodução. Tente outra fonte.';
+    }
+  });
+
+  hist[info.id] = {
+    meta: info,
+    video: e.id,
+    label: label(e) || 'Filme',
+    t: start,
+    p: h?.eps?.[e.id]?.p || 0,
+    eps: h?.eps || {},
+    at: Date.now()
+  };
+
   store(key('hist'), hist);
-  if (prefs.subs) subtitles(info.type, e.id, playing);
+
+  if (prefs.subs) {
+    subtitles(info.type, e.id, mine);
+  }
 }
+
 const clock = x => { x = Math.floor(x || 0); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x % 60).padStart(2, '0'); };
 async function subtitles(type, id, mine) {
   for (const a of addons.filter(a => supports(a, 'subtitles', type, id))) {
