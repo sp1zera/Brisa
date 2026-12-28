@@ -119,6 +119,7 @@ body.solo nav{display:none}
 .panel{background:#14101d;border:1px solid #221b30;border-radius:24px;padding:18px;margin:12px 0}.panel h2{margin:0 0 6px;font-size:18px}.panel p{margin:4px 0 10px;font-size:14px}
 .who-row{display:flex;gap:16px;align-items:center}.who-row .ava{width:76px;height:76px;font-size:36px}
 .avas button{border:3px solid transparent}.avas button.on{border-color:#fff}
+.danger{color:#ff8a8a;border-color:#5a2330}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -371,6 +372,14 @@ function toggle(icon, title, k) {
   const b = opt(icon, title, '', () => { prefs[k] = !prefs[k]; store(key('prefs'), prefs); sw.classList.toggle('on'); });
   const sw = box('sw' + (prefs[k] ? ' on' : '')); b.lastChild.lastChild.remove(); b.append(sw); return b;
 }
+// Vídeo de demonstração da Apple, só para conferir se o player funciona.
+function testPlayer() {
+  stop(); $('player').hidden = false; $('perr').textContent = ''; wake();
+  $('now').textContent = 'Teste do player'; $('sub').textContent = 'Vídeo de demonstração da Apple';
+  $('prev').hidden = $('next').hidden = $('srcs').hidden = true;
+  v.src = 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8';
+  v.play().catch(() => {});
+}
 function rememberToggle() {
   const sw = box('sw' + (load('brisa.remember', true) ? ' on' : ''));
   const b = opt('⟳', 'Lembrar último perfil', '', () => { const on = !load('brisa.remember', true); store('brisa.remember', on); sw.classList.toggle('on', on); });
@@ -386,10 +395,11 @@ function settings() {
     box('group', opt('☺', 'Editar perfil', 'Foto, avatar, nome e PIN', () => editProfile(me))),
     box('group', opt('＋', 'Addons', addons.length + ' instalado(s)', addonsPage)),
     box('group', rememberToggle()),
+    box('group', opt('▶', 'Testar player', 'Toca um vídeo de demonstração', testPlayer)),
     box('group', toggle('▶', 'Próximo episódio automático', 'next'), toggle('≡', 'Legendas em português', 'subs')),
     box('group', opt('⇪', 'Backup', 'Copiar ou restaurar seus dados', backup),
       opt('⌫', 'Limpar histórico', 'Só deste perfil', () => { if (confirm('Limpar o histórico de ' + me.name + '?')) { hist = {}; store(key('hist'), hist); settings(); } })),
-    el('p', 'Brisa 3.2 · feito por você'));
+    el('p', 'Brisa 3.4 · feito por você'));
 }
 function addonsPage() {
   stop(); reset('settings');
@@ -508,9 +518,9 @@ function editProfile(p) {
     panel('Segurança', el('p', 'Pede o PIN para entrar neste perfil.'), pin,
       draft.pin ? el('button', 'Remover PIN', 'wide', e => { delete draft.pin; pin.value = ''; e.target.remove(); say('PIN será removido ao salvar.'); }) : ''),
     el('button', 'Salvar', 'p wide', save));
-  if (!isNew && p.id) page.append(el('button', 'Apagar perfil', 'wide', () => {
+  if (!isNew && profiles.length > 1) page.append(el('button', '🗑 Apagar perfil', 'wide danger', () => {
     if (!confirm('Apagar o perfil ' + p.name + '?')) return;
-    ['hist', 'saved', 'prefs'].forEach(k => localStorage.removeItem('brisa.' + k + '.' + p.id));
+    ['hist', 'saved', 'prefs'].forEach(k => localStorage.removeItem('brisa.' + k + (p.id ? '.' + p.id : '')));
     profiles = profiles.filter(x => x !== p); store('brisa.profiles', profiles);
     if (me === p) { me = profiles[0]; store('brisa.me', me.id); loadProfile(); }
     who();
@@ -623,6 +633,7 @@ function play(info, eps, i, s) {
   playing = { info, eps, i, group: s.behaviorHints?.bingeGroup ?? null };
   current = s; tried.add(s);
   $('player').hidden = false; $('perr').textContent = ''; wake();
+  $('srcs').hidden = false;
   $('now').textContent = info.name;
   $('sub').textContent = fullLabel(e);
   $('prev').hidden = $('next').hidden = eps.length < 2;
@@ -667,6 +678,7 @@ v.onplay = () => { $('pp').textContent = '❚❚'; wake(); };
 v.onpause = () => { $('pp').textContent = '▶'; $('player').classList.remove('clean'); saveTime(); };
 v.onended = () => { saveTime(); if (prefs.next) go(1); };
 v.onerror = () => {
+  if (v.getAttribute('src') && !playing) return $('perr').textContent = 'O teste não tocou (erro ' + (v.error?.code ?? '?') + '). Confira a internet.';
   if (!v.getAttribute('src') || !playing) return;
   const s = current, h = s.behaviorHints || {};
   const why = [null, 'interrompido', 'rede', 'formato não suportado (decodificação)', 'formato ou link não suportado'][v.error?.code] || 'desconhecido';
@@ -695,7 +707,7 @@ $('cc').onclick = () => {
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 $('srcs').onclick = () => { if (playing) { const { info, eps, i } = playing; sources(info, eps, i); } };
-$('close').onclick = () => { if (playing) detail(playing.info); };
+$('close').onclick = () => { if (playing) detail(playing.info); else settings(); };
 const tabs = { home, discover: () => { discover = {}; discoverPage(); }, library, settings };
 document.querySelectorAll('nav button').forEach(b => b.onclick = tabs[b.dataset.t]);
 loadProfile();
