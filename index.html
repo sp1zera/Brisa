@@ -104,6 +104,21 @@ nav button.on{box-shadow:inset 0 0 0 1px #a63dff66}
 .avas{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;justify-items:center;margin:12px 0}.avas button{width:52px;height:52px;border-radius:50%;padding:0;font-size:26px}.avas .on{border:3px solid #a63dff}
 .table div{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #221b30;color:#8d86a0}.table b{color:#f5f3fa;text-align:right}
 .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.card img{pointer-events:none}
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body.solo nav{display:none}
+.who{isolation:auto}.whobg{position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 15% 0,#3b0f7a99,transparent 70%),#000}
+.who{text-align:center;padding-top:28px}.who>img{width:84px;mix-blend-mode:screen}.who h1{font-size:28px}
+.who .faces{gap:26px 40px;margin:44px 0}.who .face{width:116px;position:relative}.who .face .ava{width:116px;height:116px;font-size:52px;border:4px solid #fff2;box-shadow:0 0 0 7px #7205ff26;margin-bottom:16px}
+.who .face.cur .ava{border-color:#fff}.who .face b{display:block}
+.pen{position:absolute;top:0;right:0;width:36px;height:36px;border-radius:50%;background:#7205ff;display:grid;place-items:center}
+.add{width:116px;height:116px;border-radius:50%;border:2px dashed #ffffff44;display:grid;place-items:center;font-size:40px;margin-bottom:16px}
+.ghost{border-radius:99px;background:none;padding:13px 30px;color:#b6afc4}
+.ava{background-size:cover!important;background-position:center!important}
+.topbar{display:flex;align-items:center;gap:12px;margin:8px 0}.topbar b{flex:1;text-align:center}.topbar span{width:44px}
+.panel{background:#14101d;border:1px solid #221b30;border-radius:24px;padding:18px;margin:12px 0}.panel h2{margin:0 0 6px;font-size:18px}.panel p{margin:4px 0 10px;font-size:14px}
+.who-row{display:flex;gap:16px;align-items:center}.who-row .ava{width:76px;height:76px;font-size:36px}
+.avas button{border:3px solid transparent}.avas button.on{border-color:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -195,7 +210,7 @@ function stop() {
   $('player').hidden = true;
 }
 function reset(tab) {
-  say(''); page.replaceChildren(); scrollTo(0, 0);
+  say(''); document.body.classList.remove('solo'); page.replaceChildren(); scrollTo(0, 0);
   if (tab) lastTab = tab;
   if (tab) document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   return ++token;
@@ -204,6 +219,8 @@ function avatar(p, fn) {
   const colors = ['#7205ff,#c04dff', '#0891b2,#7205ff', '#db2777,#7205ff', '#f59e0b,#db2777', '#059669,#0891b2'];
   const n = el(fn ? 'button' : 'div', p.face || p.name[0].toUpperCase(), 'ava', fn);
   n.style.background = 'linear-gradient(135deg,' + colors[profiles.indexOf(p) % colors.length] + ')';
+  if (p.color) n.style.background = p.color;
+  if (p.photo) { n.textContent = ''; n.style.backgroundImage = 'url("' + p.photo.replace(/["\\\n]/g, '') + '")'; }
   return n;
 }
 function card(m, progress, sub) {
@@ -354,6 +371,11 @@ function toggle(icon, title, k) {
   const b = opt(icon, title, '', () => { prefs[k] = !prefs[k]; store(key('prefs'), prefs); sw.classList.toggle('on'); });
   const sw = box('sw' + (prefs[k] ? ' on' : '')); b.lastChild.lastChild.remove(); b.append(sw); return b;
 }
+function rememberToggle() {
+  const sw = box('sw' + (load('brisa.remember', true) ? ' on' : ''));
+  const b = opt('⟳', 'Lembrar último perfil', '', () => { const on = !load('brisa.remember', true); store('brisa.remember', on); sw.classList.toggle('on', on); });
+  b.lastChild.lastChild.remove(); b.append(sw); return b;
+}
 function settings() {
   stop(); reset('settings');
   const prof = opt('', me.name, 'Trocar ou criar perfil', who); prof.firstChild.replaceWith(avatar(me));
@@ -361,25 +383,13 @@ function settings() {
   const stat = (n, t) => box('group', el('b', String(n)), el('small', t));
   page.append(el('h1', 'Perfil'), box('group', prof),
     box('stats', stat(Object.keys(hist).length, 'Assistindo'), stat(Object.keys(saved).length, 'Salvos'), stat(mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' h', 'Tempo visto')),
-    box('group', opt('☺', 'Editar avatar e nome', 'Deixe o perfil com a sua cara', editProfile)),
+    box('group', opt('☺', 'Editar perfil', 'Foto, avatar, nome e PIN', () => editProfile(me))),
     box('group', opt('＋', 'Addons', addons.length + ' instalado(s)', addonsPage)),
+    box('group', rememberToggle()),
     box('group', toggle('▶', 'Próximo episódio automático', 'next'), toggle('≡', 'Legendas em português', 'subs')),
     box('group', opt('⇪', 'Backup', 'Copiar ou restaurar seus dados', backup),
       opt('⌫', 'Limpar histórico', 'Só deste perfil', () => { if (confirm('Limpar o histórico de ' + me.name + '?')) { hist = {}; store(key('hist'), hist); settings(); } })),
-    el('p', 'Brisa 3.0 · feito por você'));
-}
-function editProfile() {
-  stop(); reset('settings');
-  const name = el('input'); name.value = me.name; name.maxLength = 16;
-  const faces = box('avas', ...['', '🦊', '🐼', '🐯', '🐸', '🐙', '🦉', '🐺', '👾', '🤖', '👻', '🐱', '🐶', '🦁', '🐧'].map(f => {
-    const b = el('button', f || me.name[0].toUpperCase(), (me.face || '') === f ? 'on' : '', () => {
-      me.face = f; [...faces.children].forEach(c => c.classList.toggle('on', c === b));
-    });
-    return b;
-  }));
-  page.append(el('h1', 'Editar perfil'), name, faces, el('button', 'Salvar', 'p wide', () => {
-    me.name = name.value.trim() || me.name; store('brisa.profiles', profiles); settings();
-  }));
+    el('p', 'Brisa 3.2 · feito por você'));
 }
 function addonsPage() {
   stop(); reset('settings');
@@ -418,25 +428,94 @@ function backup() {
       } catch (e) { say('Backup inválido.'); }
     }));
 }
-function who() {
-  stop(); reset('settings');
+function solo() { stop(); reset('settings'); document.body.classList.add('solo'); }
+const enter = p => { me = p; store('brisa.me', p.id); loadProfile(); home(); };
+function askPin(p, then) {
+  solo();
+  const pin = el('input'); pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 4; pin.placeholder = 'PIN de 4 números';
+  pin.oninput = () => { if (pin.value.length < 4) return; if (pin.value === p.pin) then(); else { pin.value = ''; say('PIN errado.'); } };
+  page.append(box('whobg'), box('who', box('faces', box('face', avatar(p), el('b', p.name))), pin, el('button', 'Voltar', 'ghost', () => who())));
+}
+function who(managing) {
+  solo();
   const faces = box('faces', ...profiles.map(p => {
-    const b = el('button', '', 'face', () => { me = p; store('brisa.me', p.id); loadProfile(); home(); });
-    b.append(avatar(p), el('span', p.name)); return b;
+    const edit = () => editProfile(p);
+    const b = el('button', '', 'face' + (p === me ? ' cur' : ''), () => {
+      const go = managing ? edit : () => enter(p);
+      if (p.pin) askPin(p, go); else go();
+    });
+    b.append(avatar(p), el('b', p.name + (p.pin ? ' 🔒' : '')));
+    if (managing) b.append(el('span', '✎', 'pen'));
+    return b;
   }));
-  const input = el('input'); input.placeholder = 'Nome do novo perfil'; input.maxLength = 16;
-  const wrap = box('who', Object.assign(el('img'), { src: LOGO, alt: '', width: 80 }), el('h1', 'Quem tá assistindo?'), faces, input,
-    el('button', 'Criar perfil', 'p wide', () => {
-      const name = input.value.trim(); if (!name) return;
-      profiles.push({ id: 'p' + Date.now(), name }); store('brisa.profiles', profiles); who();
-    }));
-  if (me.id) wrap.append(el('button', 'Apagar perfil ' + me.name, 'wide', () => {
-    if (!confirm('Apagar o perfil ' + me.name + '?')) return;
-    ['hist', 'saved', 'prefs'].forEach(k => localStorage.removeItem(key(k)));
-    profiles = profiles.filter(p => p !== me); store('brisa.profiles', profiles);
-    me = profiles[0]; store('brisa.me', me.id); loadProfile(); who();
+  if (profiles.length < 6) {
+    const add = el('button', '', 'face', () => editProfile(null));
+    add.append(box('add', el('span', '＋')), el('b', 'Novo'));
+    faces.append(add);
+  }
+  page.append(box('whobg'), box('who', Object.assign(el('img'), { src: LOGO, alt: '' }),
+    el('h1', managing ? 'Gerenciar perfis' : 'Quem está assistindo?'), faces,
+    el('button', managing ? 'Concluído' : 'Gerenciar perfis', 'ghost', () => who(!managing))));
+}
+const FACES = ['🦊', '🐼', '🐯', '🐸', '🐙', '🦉', '🐺', '👾', '🤖', '👻', '🐱', '🐶', '🦁', '🐧', '🐵', '🐨', '🦄', '🐲', '👽', '🎃'];
+const COLORS = ['#7205ff', '#c026d3', '#db2777', '#dc2626', '#ea580c', '#059669', '#0891b2', '#2563eb', '#4b5563', '#111827'];
+function shrink(file) {
+  return new Promise((ok, fail) => {
+    const i = new Image(), url = URL.createObjectURL(file);
+    i.onload = () => {
+      const c = document.createElement('canvas'), n = Math.min(i.width, i.height);
+      c.width = c.height = 256;
+      c.getContext('2d').drawImage(i, (i.width - n) / 2, (i.height - n) / 2, n, n, 0, 0, 256, 256);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    i.onerror = fail; i.src = url;
+  });
+}
+function editProfile(p) {
+  solo();
+  const isNew = !p;
+  const draft = isNew ? { id: 'p' + Date.now(), name: '', face: FACES[0], color: COLORS[0] } : { ...p };
+  const preview = box('who-row'), name = el('input'), link = el('input'), pin = el('input'), file = el('input');
+  name.placeholder = 'Nome do perfil'; name.maxLength = 16; name.value = draft.name;
+  const show = () => {
+    const a = avatar({ ...draft, name: draft.name || '?' });
+    preview.replaceChildren(a, box('', el('h2', draft.name || 'Novo perfil'), el('p', draft.photo ? 'Foto própria' : 'Avatar do Brisa')));
+    [...faces.children].forEach(c => { c.classList.toggle('on', !draft.photo && c.textContent === draft.face); c.style.background = draft.color || COLORS[0]; });
+    [...colors.children].forEach(c => c.classList.toggle('on', c.dataset.c === draft.color));
+  };
+  name.oninput = () => { draft.name = name.value; show(); };
+  file.type = 'file'; file.accept = 'image/png,image/jpeg,image/heic'; file.hidden = true;
+  file.onchange = async () => { try { draft.photo = await shrink(file.files[0]); show(); } catch (e) { say('Não consegui abrir essa imagem.'); } };
+  link.placeholder = 'https://... link de uma imagem'; link.autocapitalize = 'off'; link.value = safe(draft.photo) ? draft.photo : '';
+  link.onchange = () => { if (safe(link.value.trim())) { draft.photo = link.value.trim(); show(); } else if (link.value) say('O link precisa começar com https://'); };
+  const faces = box('avas', ...FACES.map(f => el('button', f, '', () => { draft.face = f; delete draft.photo; link.value = ''; show(); })));
+  const colors = box('avas', ...COLORS.map(c => { const b = el('button', '', '', () => { draft.color = c; show(); }); b.style.background = c; b.dataset.c = c; return b; }));
+  pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 4; pin.placeholder = draft.pin ? 'Novo PIN (vazio mantém o atual)' : 'PIN de 4 números (opcional)';
+  const save = () => {
+    draft.name = name.value.trim();
+    if (!draft.name) return say('Dê um nome ao perfil.');
+    if (pin.value && !/^\d{4}$/.test(pin.value)) return say('O PIN precisa ter 4 números.');
+    if (pin.value) draft.pin = pin.value;
+    if (isNew) profiles.push(draft);
+    else { Object.keys(p).forEach(k => delete p[k]); Object.assign(p, draft); }
+    store('brisa.profiles', profiles); who();
+  };
+  const bar = box('topbar', el('button', '‹', 'round', () => who()), el('b', isNew ? 'Novo perfil' : 'Editar perfil'), el('button', '✓', 'round p', save));
+  const panel = (title, ...kids) => box('panel', el('h2', title), ...kids);
+  page.append(bar, box('panel', preview, name),
+    panel('Sua foto', el('button', 'Escolher da galeria', 'p wide', () => file.click()), file, link),
+    panel('Escolher um avatar', faces, el('p', 'Cor'), colors),
+    panel('Segurança', el('p', 'Pede o PIN para entrar neste perfil.'), pin,
+      draft.pin ? el('button', 'Remover PIN', 'wide', e => { delete draft.pin; pin.value = ''; e.target.remove(); say('PIN será removido ao salvar.'); }) : ''),
+    el('button', 'Salvar', 'p wide', save));
+  if (!isNew && p.id) page.append(el('button', 'Apagar perfil', 'wide', () => {
+    if (!confirm('Apagar o perfil ' + p.name + '?')) return;
+    ['hist', 'saved', 'prefs'].forEach(k => localStorage.removeItem('brisa.' + k + '.' + p.id));
+    profiles = profiles.filter(x => x !== p); store('brisa.profiles', profiles);
+    if (me === p) { me = profiles[0]; store('brisa.me', me.id); loadProfile(); }
+    who();
   }));
-  page.append(wrap);
+  show();
 }
 
 // ---------- Série ou filme
@@ -508,7 +587,7 @@ async function streamsFor(type, id) {
       .catch(() => [])));
   return found.flat();
 }
-let art = {};
+let art = {}, queue = [], tried = new Set(), current = null;
 async function sources(info, eps, i, group, meta) {
   saveTime();
   if (meta) art = meta;
@@ -521,7 +600,10 @@ async function sources(info, eps, i, group, meta) {
   screen.remove();
   if (t !== token) return;
   // Só links diretos: torrent não toca no navegador.
-  const ok = all.filter(s => safe(s.url));
+  // MP4 e HLS primeiro; MKV e "notWebReady" por último.
+  const rank = s => (s.behaviorHints?.notWebReady ? 2 : 0) + (/\.(mkv|avi)(\?|$)/i.test(s.url + ' ' + (s.behaviorHints?.filename || '')) ? 2 : 0) - (/\.(mp4|m3u8)(\?|$)/i.test(s.url) ? 1 : 0);
+  const ok = all.filter(s => safe(s.url)).sort((a, b) => rank(a) - rank(b));
+  queue = ok; tried = new Set();
   say(ok.length ? '' : all.length ? 'As fontes encontradas não tocam no Brisa (ex.: torrent).' : 'Nenhuma fonte. Confira se há um addon de fontes instalado.');
   page.append(el('button', '‹ Voltar', 'wide', () => detail(info)), el('h2', 'Fontes ' + label(eps[i])),
     box('group', ...ok.map(s => {
@@ -539,6 +621,7 @@ function play(info, eps, i, s) {
   saveTime();
   const e = eps[i], h = hist[info.id];
   playing = { info, eps, i, group: s.behaviorHints?.bingeGroup ?? null };
+  current = s; tried.add(s);
   $('player').hidden = false; $('perr').textContent = ''; wake();
   $('now').textContent = info.name;
   $('sub').textContent = fullLabel(e);
@@ -583,7 +666,17 @@ v.ontimeupdate = () => {
 v.onplay = () => { $('pp').textContent = '❚❚'; wake(); };
 v.onpause = () => { $('pp').textContent = '▶'; $('player').classList.remove('clean'); saveTime(); };
 v.onended = () => { saveTime(); if (prefs.next) go(1); };
-v.onerror = () => { if (v.getAttribute('src')) { wake(); $('perr').textContent = 'Essa fonte não tocou. Toque em Fontes e tente outra.'; } };
+v.onerror = () => {
+  if (!v.getAttribute('src') || !playing) return;
+  const s = current, h = s.behaviorHints || {};
+  const why = [null, 'interrompido', 'rede', 'formato não suportado (decodificação)', 'formato ou link não suportado'][v.error?.code] || 'desconhecido';
+  const type = (/\.(mp4|m3u8|mkv|avi|webm)/i.exec((h.filename || '') + ' ' + s.url) || [])[1] || '?';
+  const info = 'Erro ' + (v.error?.code ?? '?') + ': ' + why + ' · tipo ' + type + (h.proxyHeaders ? ' · exige cabeçalhos' : '') + (h.notWebReady ? ' · não é pra web' : '');
+  const next = queue.find(x => !tried.has(x));
+  wake();
+  if (next && tried.size < 5) { const { info: m, eps, i } = playing; play(m, eps, i, next); $('perr').textContent = info + '. Tentando outra fonte…'; }
+  else $('perr').textContent = info;
+};
 addEventListener('pagehide', saveTime);
 $('player').onclick = e => {
   if (e.target === v || e.target.classList.contains('ui')) { if ($('player').classList.contains('clean')) wake(); else $('player').classList.add('clean'); }
@@ -606,7 +699,9 @@ $('close').onclick = () => { if (playing) detail(playing.info); };
 const tabs = { home, discover: () => { discover = {}; discoverPage(); }, library, settings };
 document.querySelectorAll('nav button').forEach(b => b.onclick = tabs[b.dataset.t]);
 loadProfile();
-if (profiles.length > 1) who(); else home();
+const known = load('brisa.me', null) !== null || profiles.length === 1;
+const ask = profiles.length > 1 && (!known || !load('brisa.remember', true));
+if (ask) who(); else if (me.pin) askPin(me, () => enter(me)); else home();
 // Instala o Cinemeta (catálogo e busca) uma única vez.
 (async () => {
   const url = 'https://v3-cinemeta.strem.io/manifest.json';
@@ -615,7 +710,7 @@ if (profiles.length > 1) who(); else home();
     const manifest = await json(url);
     addons = addons.concat({ url, manifest });
     store('brisa.addons', addons); store('brisa.cinemeta', true);
-    if (lastTab === 'home' && !playing && profiles.length === 1) home();
+    if (lastTab === 'home' && !playing && !me.pin && !document.body.classList.contains('solo')) home();
   } catch (e) {}
 })();
 </script>
