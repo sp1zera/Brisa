@@ -650,7 +650,6 @@ function play(info, eps, i, s) {
 
   wake();
 
-  // Limpa a reprodução anterior
   v.pause();
   v.removeAttribute('src');
   v.replaceChildren();
@@ -667,7 +666,6 @@ function play(info, eps, i, s) {
     }
   };
 
-  // Carrega a nova fonte
   v.src = s.url;
   v.load();
 
@@ -675,14 +673,11 @@ function play(info, eps, i, s) {
     if (playing !== mine) return;
 
     if (err.name === 'NotAllowedError') {
-      $('perr').textContent =
-        'Toque no botão Play para iniciar o vídeo.';
+      $('perr').textContent = 'Toque no botão Play para iniciar o vídeo.';
     } else if (err.name === 'NotSupportedError') {
-      $('perr').textContent =
-        'Formato não suportado pelo Safari. Tente outra fonte.';
+      $('perr').textContent = 'Formato não suportado pelo Safari. Tente outra fonte.';
     } else {
-      $('perr').textContent =
-        'Não foi possível iniciar a reprodução. Tente outra fonte.';
+      $('perr').textContent = 'Não foi possível iniciar a reprodução. Tente outra fonte.';
     }
   });
 
@@ -702,6 +697,7 @@ function play(info, eps, i, s) {
     subtitles(info.type, e.id, mine);
   }
 }
+
 
 const clock = x => { x = Math.floor(x || 0); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x % 60).padStart(2, '0'); };
 async function subtitles(type, id, mine) {
@@ -733,25 +729,40 @@ v.onplay = () => { $('pp').textContent = '❚❚'; wake(); };
 v.onpause = () => { $('pp').textContent = '▶'; $('player').classList.remove('clean'); saveTime(); };
 v.onended = () => { saveTime(); if (prefs.next) go(1); };
 v.onerror = () => {
-  // Ignora erros atrasados se o vídeo já está tocando.
-  if (!v.paused && v.readyState >= 2) return;
+  if (!v.getAttribute('src') || !playing) return;
 
-  if (v.getAttribute('src') && !playing) {
-    $('perr').textContent = 'O teste não tocou (erro ' + (v.error?.code ?? '?') + '). Confira a internet.';
+  // Ignora erro antigo se o vídeo já começou.
+  if (!v.paused && v.readyState >= 2) {
+    $('perr').textContent = '';
     return;
   }
 
-  if (!v.getAttribute('src') || !playing) return;
+  const failedSource = current;
+  const failedPlaying = playing;
 
-  const s = current, h = s.behaviorHints || {};
-  const why = [null, 'interrompido', 'rede', 'formato não suportado (decodificação)', 'formato ou link não suportado'][v.error?.code] || 'desconhecido';
-  const type = (/\.(mp4|m3u8|mkv|avi|webm)/i.exec((h.filename || '') + ' ' + s.url) || [])[1] || '?';
-  const info = 'Erro ' + (v.error?.code ?? '?') + ': ' + why + ' · tipo ' + type + (h.proxyHeaders ? ' · exige cabeçalhos' : '') + (h.notWebReady ? ' · não é pra web' : '');
+  const code = v.error?.code ?? '?';
+  const h = failedSource?.behaviorHints || {};
+
+  const why = [
+    null,
+    'interrompido',
+    'rede',
+    'formato não suportado (decodificação)',
+    'formato ou link não suportado'
+  ][code] || 'desconhecido';
+
+  const type = (/\.(mp4|m3u8|mkv|avi|webm)/i.exec(
+    (h.filename || '') + ' ' + (failedSource?.url || '')
+  ) || [])[1] || '?';
+
+  const info = 'Erro ' + code + ': ' + why + ' · tipo ' + type;
 
   const next = queue.find(x => !tried.has(x));
+
   if (next && tried.size < 5) {
-    $('perr').textContent = '';
-    const { info: m, eps, i } = playing;
+    $('perr').textContent = 'Tentando outra fonte...';
+
+    const { info: m, eps, i } = failedPlaying;
     play(m, eps, i, next);
     return;
   }
@@ -760,11 +771,6 @@ v.onerror = () => {
   wake();
 };
 
-addEventListener('pagehide', saveTime);
-$('player').onclick = e => {
-  if (e.target === v || e.target.classList.contains('ui')) { if ($('player').classList.contains('clean')) wake(); else $('player').classList.add('clean'); }
-  else wake();
-};
 $('pp').onclick = () => v.paused ? v.play() : v.pause();
 $('rew').onclick = () => v.currentTime -= 10;
 $('fwd').onclick = () => v.currentTime += 10;
