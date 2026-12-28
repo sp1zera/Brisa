@@ -1,917 +1,542 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Brisa">
-<meta name="theme-color" content="#000000">
 <title>Brisa</title>
-<link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
+
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
- --bg:#08080b;
- --surface:#121116;
- --surface2:#19171f;
- --line:#292630;
- --text:#f7f5fa;
- --muted:#9994a3;
- --purple:#9870ff;
- --purple2:#7650db;
- --safe:env(safe-area-inset-bottom);
+:root {
+  --bg:#09090d;
+  --surface:#121218;
+  --surface2:#1a1a22;
+  --text:#f5f4fa;
+  --muted:#85838f;
+  --accent:#a78bfa;
+  --accent2:#7c5ce7;
+  --border:rgba(255,255,255,.08);
+  --radius:19px;
 }
-html{background:var(--bg);scroll-behavior:smooth}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;
- letter-spacing:-.2px;
- padding:0 18px calc(var(--safe) + 105px);
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",
+  "Segoe UI",sans-serif;padding-bottom:105px;
+  -webkit-font-smoothing:antialiased;
 }
-main{
- max-width:760px;
- margin:auto;
- padding-top:env(safe-area-inset-top);
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px
 }
-h1{
- font-size:34px;
- font-weight:750;
- letter-spacing:-1.5px;
- margin:18px 0;
+header{
+  position:sticky;top:0;z-index:20;
+  padding:calc(env(safe-area-inset-top) + 13px) 20px 13px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(9,9,13,.88);backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--border)
 }
-h2{
- font-size:21px;
- font-weight:700;
- letter-spacing:-.6px;
- margin:30px 0 14px;
+.brand{font-size:25px;font-weight:800;letter-spacing:-1.5px}
+.brand span{color:var(--accent)}
+.header-actions{display:flex;gap:9px}
+.icon-btn{
+  width:39px;height:39px;border-radius:50%;
+  border:1px solid var(--border);background:var(--surface);
+  color:white;font-size:17px
 }
-p{color:var(--muted);line-height:1.55}
-button,input,select,textarea{
- font:inherit;
- color:var(--text);
- border:1px solid var(--line);
- background:var(--surface);
- border-radius:15px;
- padding:13px;
- outline:none;
-}
-input:focus,textarea:focus,select:focus{
- border-color:var(--purple);
- box-shadow:0 0 0 3px #9870ff20;
-}
-input,textarea{width:100%;margin:6px 0}
-button{
- cursor:pointer;
- transition:transform .2s ease,background .2s ease,opacity .2s ease;
-}
-button:active{transform:scale(.96)}
-button:disabled{opacity:.35;cursor:not-allowed}
-.p{
- background:linear-gradient(135deg,#9870ff,#7650db);
- border:0;
- color:white;
- font-weight:700;
- box-shadow:0 5px 22px #7650db30;
-}
-.wide{
- display:block;
- width:100%;
- margin:9px 0;
- border-radius:99px;
-}
-.row{display:flex;gap:9px;margin:9px 0}
-.row>*{flex:1;min-width:0}
-.item{
- display:block;
- width:100%;
- text-align:left;
- margin:9px 0;
-}
-.head{
- display:flex;
- align-items:center;
- gap:9px;
- margin:12px 0 20px;
-}
-.head img{width:38px;height:38px;object-fit:contain}
-.head b{
- letter-spacing:.35em;
- font-size:16px;
- font-weight:800;
- flex:1;
-}
-.ava{
- width:42px;
- height:42px;
- border-radius:50%;
- display:grid;
- place-items:center;
- font-weight:700;
- font-size:18px;
- border:2px solid #ffffff20;
- padding:0;
- flex:none;
-}
-.title{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
-}
-.more{
- border-radius:50%;
- width:38px;
- height:38px;
- padding:0;
-}
-.strip{
- display:flex;
- gap:13px;
- overflow-x:auto;
- scroll-snap-type:x mandatory;
- margin:0 -18px;
- padding:0 18px 8px;
- scroll-padding:0 18px;
- scrollbar-width:none;
-}
-.strip::-webkit-scrollbar{display:none}
-.strip>.card{
- flex:0 0 140px;
- scroll-snap-align:start;
-}
-.grid{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:22px 11px;
-}
-.card{
- padding:0;
- border:0;
- background:none;
- text-align:left;
- font-size:13px;
- min-width:0;
-}
-.art{
- display:block;
- position:relative;
- aspect-ratio:2/3;
- border-radius:13px;
- overflow:hidden;
- background:linear-gradient(145deg,#24202d,#111015);
- box-shadow:0 5px 18px #0007;
-}
-.art img{
- width:100%;
- height:100%;
- object-fit:cover;
- display:block;
- transition:transform .35s ease;
-}
-.card:active .art img{transform:scale(1.035)}
-.bar{
- position:absolute;
- left:8px;
- right:8px;
- bottom:8px;
- height:4px;
- border-radius:9px;
- background:#000b;
-}
-.bar i{
- display:block;
- height:100%;
- border-radius:9px;
- background:var(--purple);
-}
-.card b{
- display:block;
- margin-top:9px;
- font-size:13px;
- font-weight:650;
- white-space:nowrap;
- overflow:hidden;
- text-overflow:ellipsis;
-}
-.card small,.ep small{color:var(--muted)}
-.bleed{
- margin:calc(-1 * env(safe-area-inset-top)) -18px 0;
- position:relative;
-}
-.heroes{
- display:flex;
- overflow-x:auto;
- scroll-snap-type:x mandatory;
- scrollbar-width:none;
-}
-.heroes::-webkit-scrollbar{display:none}
+main{max-width:1050px;margin:auto;padding:20px 18px}
+h1{font-size:29px;letter-spacing:-1px;margin:8px 0}
+h2{font-size:19px;letter-spacing:-.5px;margin:27px 0 14px}
+p{color:var(--muted);line-height:1.5}
+.section-head{display:flex;align-items:center;justify-content:space-between}
+.section-head h2{margin:26px 0 13px}
+.small-link{border:0;background:none;color:var(--accent);font-size:13px}
 .hero{
- flex:0 0 100%;
- scroll-snap-align:start;
- height:min(70vh,560px);
- position:relative;
- display:flex;
- flex-direction:column;
- justify-content:flex-end;
- align-items:center;
- text-align:center;
- padding:0 24px 40px;
- overflow:hidden;
+  position:relative;min-height:390px;border-radius:25px;overflow:hidden;
+  display:flex;align-items:flex-end;padding:25px;
+  background:linear-gradient(0deg,#08080d 0%,rgba(8,8,13,.1) 100%),
+  linear-gradient(135deg,#39265b,#171426 55%,#111);
+  isolation:isolate
 }
-.hero>img.bg{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- object-fit:cover;
- object-position:top;
+.hero:before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:var(--hero-image) center/cover no-repeat;
+  opacity:.78
 }
-.hero::after{
- content:"";
- position:absolute;
- inset:0;
- background:linear-gradient(
- 180deg,#08080b22 0%,
- #08080b08 30%,
- #08080b80 57%,
- #08080b 100%
- );
+.hero-content{max-width:520px}
+.eyebrow{
+  color:#d2c3ff;text-transform:uppercase;letter-spacing:2px;
+  font-size:10px;font-weight:800
 }
-.hero>*:not(.bg){position:relative;z-index:1}
-.hero h1{
- margin:5px 0;
- font-size:32px;
- font-weight:800;
- letter-spacing:-1.2px;
+.hero h1{font-size:37px;line-height:1.05;margin:12px 0}
+.hero p{color:#ddd9e6;font-size:14px;max-width:380px}
+.primary{
+  border:0;border-radius:12px;padding:13px 19px;
+  background:var(--accent);color:#171020;font-weight:750
 }
-.hero p{margin:7px 0;font-size:14px}
-.hero .logo{
- max-width:70%;
- max-height:100px;
- object-fit:contain;
+.secondary{
+  border:1px solid var(--border);border-radius:12px;
+  padding:12px 16px;background:rgba(255,255,255,.1);
+  color:white;font-weight:650
 }
-.hero button{
- border-radius:99px;
- padding:13px 30px;
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px
 }
-.dots{
- position:absolute;
- bottom:12px;
- left:0;
- right:0;
- display:flex;
- justify-content:center;
- gap:6px;
- z-index:2;
+.card{min-width:0;cursor:pointer}
+.poster{
+  position:relative;aspect-ratio:2/3;border-radius:13px;
+  overflow:hidden;background:var(--surface2)
 }
-.dots i{
- width:6px;
- height:6px;
- border-radius:9px;
- background:#ffffff60;
- transition:width .25s;
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-placeholder{
+  height:100%;display:flex;align-items:center;justify-content:center;
+  padding:12px;text-align:center;font-weight:800;font-size:17px;
+  background:linear-gradient(145deg,#33264d,#13131d)
 }
-.dots i.on{
- width:23px;
- background:var(--purple);
+.card-title{
+  font-size:13px;font-weight:650;margin:8px 0 3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
-.over{
- position:absolute;
- top:calc(env(safe-area-inset-top) + 8px);
- left:18px;
- right:18px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- z-index:3;
+.card-sub{font-size:11px;color:var(--muted)}
+.pill{
+  display:inline-flex;border:1px solid var(--border);
+  padding:7px 12px;border-radius:30px;color:var(--muted);
+  font-size:12px;background:var(--surface)
 }
-.round{
- width:44px;
- height:44px;
- border-radius:50%;
- padding:0;
- background:#11111185;
- backdrop-filter:blur(18px);
- -webkit-backdrop-filter:blur(18px);
- border:1px solid #ffffff20;
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:5px}
+.chips button{
+  white-space:nowrap;border:1px solid var(--border);
+  border-radius:30px;background:var(--surface);
+  color:var(--muted);padding:9px 14px;font-size:12px
 }
-.chips{
- display:flex;
- gap:8px;
- overflow-x:auto;
- margin:0 -18px;
- padding:5px 18px;
- scrollbar-width:none;
+.chips button.active{background:#2b2040;color:#e6dcff;border-color:#61469b}
+.search{
+  width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:13px;padding:15px;color:white;margin:10px 0 15px
 }
-.chips>*{
- flex:none;
- border-radius:99px;
- padding:9px 16px;
- background:var(--surface);
+.empty{
+  text-align:center;padding:45px 20px;background:var(--surface);
+  border:1px solid var(--border);border-radius:18px
 }
-.chips .on{
- background:#7650db35;
- border-color:var(--purple);
- color:#c9b8ff;
-}
-select{max-width:100%;min-width:0}
-.meta{
- display:flex;
- gap:9px;
- flex-wrap:wrap;
- align-items:center;
- font-weight:600;
-}
-.meta span{
- border:1px solid var(--line);
- border-radius:8px;
- padding:4px 9px;
- color:#d2cde0;
- font-size:12px;
-}
-.ep{
- display:flex;
- gap:13px;
- width:100%;
- text-align:left;
- padding:0;
- overflow:hidden;
- margin:12px 0;
- min-height:112px;
- background:var(--surface);
- border:1px solid #ffffff0a;
- border-radius:14px;
-}
-.ep .th{
- width:118px;
- flex:none;
- position:relative;
- background:#211d2b;
-}
-.ep .th img{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- object-fit:cover;
-}
-.ep .tx{
- padding:12px 12px 12px 0;
- min-width:0;
- flex:1;
-}
-.ep .d{
- display:-webkit-box;
- -webkit-line-clamp:2;
- -webkit-box-orient:vertical;
- overflow:hidden;
- font-size:13px;
- color:var(--muted);
- margin-top:5px;
- line-height:1.4;
-}
-.group{
- background:var(--surface);
- border:1px solid var(--line);
- border-radius:20px;
- overflow:hidden;
- margin:13px 0;
-}
-.opt{
- display:flex;
- gap:14px;
- align-items:center;
- width:100%;
- text-align:left;
- border:0;
- background:none;
- border-radius:0;
- padding:15px;
-}
-.opt+.opt{border-top:1px solid var(--line)}
-.opt i{
- font-style:normal;
- width:43px;
- height:43px;
- border-radius:14px;
- background:#9870ff19;
- color:#bba4ff;
- display:grid;
- place-items:center;
- font-size:20px;
- flex:none;
-}
-.opt div:not(.ava){flex:1;min-width:0}
-.opt small{display:block;color:var(--muted);margin-top:3px}
-.who{text-align:center;padding-top:40px}
-.who .faces{
- display:flex;
- flex-wrap:wrap;
- gap:28px;
- justify-content:center;
- margin:34px 0;
-}
-.who .face{
- background:none;
- border:0;
- padding:0;
- width:110px;
-}
-.who .face .ava{
- width:104px;
- height:104px;
- font-size:44px;
- margin:0 auto 10px;
-}
-video{
- width:100%;
- aspect-ratio:16/9;
- background:#000;
- border-radius:16px;
- box-shadow:0 8px 35px #0008;
- margin-top:8px;
-}
+.empty .symbol{font-size:35px;margin-bottom:10px}
+.empty p{font-size:13px}
 nav{
- position:fixed;
- left:14px;
- right:14px;
- bottom:calc(var(--safe) + 7px);
- max-width:620px;
- margin:auto;
- display:flex;
- padding:6px;
- border-radius:99px;
- background:#17151de8;
- border:1px solid #ffffff18;
- backdrop-filter:blur(24px);
- -webkit-backdrop-filter:blur(24px);
- box-shadow:0 8px 35px #0009;
- z-index:9;
+  position:fixed;z-index:30;bottom:0;left:0;right:0;
+  padding:10px 12px calc(env(safe-area-inset-bottom) + 9px);
+  display:flex;justify-content:space-around;
+  background:rgba(15,15,21,.91);backdrop-filter:blur(25px);
+  border-top:1px solid var(--border)
 }
 nav button{
- flex:1;
- border:0;
- background:none;
- color:#9994a3;
- font-size:11px;
- font-weight:600;
- padding:7px 0;
- border-radius:99px;
+  border:0;background:none;color:#777481;
+  display:flex;flex-direction:column;align-items:center;
+  gap:4px;font-size:10px;min-width:58px
 }
-nav button i{
- display:block;
- font-style:normal;
- font-size:21px;
- line-height:1.3;
- margin-bottom:2px;
+nav button b{font-size:20px;font-weight:400}
+nav button.active{color:var(--accent)}
+.modal{
+  position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);
+  display:flex;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(8px)
 }
-nav button.on{
- background:#9870ff20;
- color:#c6b3ff;
+.sheet{
+  width:100%;max-width:650px;max-height:90dvh;overflow:auto;
+  background:#14141c;border-radius:25px 25px 0 0;
+  padding:24px 20px calc(env(safe-area-inset-bottom) + 25px)
 }
-#msg{color:#ffaaa5;margin:10px 0}
-#msg:empty{display:none}
+.sheet h2{margin:0 0 12px}
+.close{
+  float:right;border:0;background:var(--surface2);
+  color:white;border-radius:50%;width:34px;height:34px
+}
+.field{
+  width:100%;padding:14px;border-radius:12px;
+  background:#09090e;border:1px solid var(--border);
+  color:white;margin:7px 0 13px
+}
+label{font-size:12px;color:var(--muted)}
+.setting{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 0;border-bottom:1px solid var(--border)
+}
+.setting strong{font-size:14px}
+.setting small{display:block;color:var(--muted);margin-top:4px}
+.action{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:11px;padding:11px 14px;color:white
+}
+.detail-poster{
+  width:115px;aspect-ratio:2/3;object-fit:cover;border-radius:13px
+}
+.detail-top{display:flex;gap:16px;margin:16px 0}
+.detail-description{font-size:13px}
+.item-row{
+  display:flex;gap:12px;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--border)
+}
+.item-row img{width:52px;height:72px;object-fit:cover;border-radius:8px}
+.item-row div{flex:1;min-width:0}
+.item-row strong{font-size:13px}
+.item-row small{display:block;color:var(--muted);margin-top:5px}
+.player{
+  position:fixed;inset:0;z-index:100;background:#000;
+  display:flex;align-items:center;justify-content:center
+}
+.player video{width:100%;max-height:100%;background:#000}
+.player-close{
+  position:absolute;top:calc(env(safe-area-inset-top) + 15px);
+  left:15px;z-index:2
+}
+.toast{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%);
+  z-index:120;background:#27232f;color:white;
+  padding:12px 18px;border-radius:30px;font-size:12px;
+  box-shadow:0 5px 30px #0008
+}
 [hidden]{display:none!important}
-@media(min-width:600px){
- body{padding-left:24px;padding-right:24px}
- .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 14px}
- .strip>.card{flex-basis:155px}
+@media(min-width:650px){
+  main{padding:28px 25px}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+  .hero{min-height:460px}
 }
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{
-  scroll-behavior:auto!important;
-  transition:none!important;
-  animation:none!important;
- }
+@media(prefers-reduced-motion:no-preference){
+  button,.card{transition:transform .18s,background .18s}
+  button:active,.card:active{transform:scale(.97)}
 }
 </style>
 </head>
+
 <body>
-<main>
-<div id="player" hidden>
-  <video id="v" controls playsinline></video>
-  <p id="now"></p>
-  <div class="row"><button id="prev">‹ Anterior</button><button id="close">Fechar</button><button class="p" id="next">Próximo ›</button></div>
-</div>
-<p id="msg"></p>
-<div id="page"></div>
-</main>
+<header>
+  <div class="brand">brisa<span>.</span></div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="go('discover')" aria-label="Pesquisar">⌕</button>
+    <button class="icon-btn" onclick="openProfiles()" aria-label="Perfis">◉</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
 <nav>
-  <button data-t="home"><i>⌂</i>Início</button>
-  <button data-t="discover"><i>⌕</i>Descobrir</button>
-  <button data-t="library"><i>▤</i>Minha lista</button>
-  <button data-t="settings"><i>⚙</i>Ajustes</button>
+  <button data-page="home" class="active" onclick="go('home')"><b>⌂</b>Início</button>
+  <button data-page="discover" onclick="go('discover')"><b>⌕</b>Descobrir</button>
+  <button data-page="library" onclick="go('library')"><b>♡</b>Minha lista</button>
+  <button data-page="settings" onclick="go('settings')"><b>⚙</b>Ajustes</button>
 </nav>
+
+<div id="modal" hidden></div>
+<div id="player" class="player" hidden>
+  <button class="icon-btn player-close" onclick="closePlayer()">✕</button>
+  <video id="video" controls playsinline></video>
+</div>
+
 <script>
-const LOGO = document.querySelector('link[rel=apple-touch-icon]').href;
-const $ = id => document.getElementById(id);
-const v = $('v'), page = $('page');
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const store = (k, x) => { try { localStorage.setItem(k, JSON.stringify(x)); } catch (e) { say('Não foi possível salvar.'); } };
-let addons = load('brisa.addons', []);
-let profiles = load('brisa.profiles', [{ id: '', name: 'Eu' }]);
-let me = profiles.find(p => p.id === load('brisa.me', '')) || profiles[0];
-let hist, saved, prefs, token = 0, playing = null, lastSave = 0, discover = {}, lastTab = 'home';
-// O primeiro perfil usa as chaves antigas, para não perder o que já foi salvo.
-const key = k => 'brisa.' + k + (me.id ? '.' + me.id : '');
-function loadProfile() { hist = load(key('hist'), {}); saved = load(key('saved'), {}); prefs = load(key('prefs'), { next: true, subs: true }); discover = {}; }
-const say = t => $('msg').textContent = t || '';
-const safe = u => typeof u === 'string' && /^https:\/\//i.test(u);
-const enc = encodeURIComponent;
-function el(tag, text, cls, fn) {
-  const n = document.createElement(tag);
-  if (text) n.textContent = text;
-  if (cls) n.className = cls;
-  if (fn) n.onclick = fn;
-  return n;
-}
-function box(cls, ...kids) { const n = el('div', '', cls); n.append(...kids.filter(Boolean)); return n; }
-function img(url, cls) {
-  if (!safe(url)) return null;
-  const i = el('img', '', cls); i.alt = ''; i.loading = 'lazy'; i.src = url; i.onerror = () => i.remove();
-  return i;
-}
-async function json(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
-}
-const api = (a, path) => json(a.url.replace(/\/manifest\.json.*$/, '') + '/' + path + '.json');
-function supports(a, res, type, id) {
-  return (a.manifest.resources || []).some(r => {
-    const o = typeof r === 'string' ? { name: r } : r;
-    const types = o.types || a.manifest.types || [], pre = o.idPrefixes || a.manifest.idPrefixes;
-    return o.name === res && types.includes(type) && (!pre || pre.some(p => id.startsWith(p)));
-  });
-}
-const typeName = t => ({ movie: 'Filmes', series: 'Séries', anime: 'Animes', tv: 'TV' }[t] || t);
-const extra = (c, n) => (c.extra || []).find(x => x.name === n);
-const needs = c => (c.extra || []).some(x => x.isRequired) || (c.extraRequired || []).length;
-const catalogs = () => addons.flatMap(a => (a.manifest.catalogs || []).map(c => ({ a, c, name: (c.name || c.id) + ' · ' + typeName(c.type) })));
-const catPath = (c, args) => 'catalog/' + enc(c.type) + '/' + enc(c.id) + (args && args.length ? '/' + args.join('&') : '');
+const $ = s => document.querySelector(s);
+const STORE = 'brisa.new.v1';
 
-function saveTime() {
-  if (!playing || !v.duration || v.currentTime < 5) return;
-  const h = hist[playing.info.id];
-  if (!h) return;
-  const done = v.currentTime / v.duration > 0.92;
-  h.eps = h.eps || {};
-  h.eps[h.video] = { t: done ? 0 : v.currentTime, p: done ? 1 : v.currentTime / v.duration };
-  h.t = done ? 0 : v.currentTime; h.p = h.eps[h.video].p; h.at = Date.now();
-  store(key('hist'), hist);
-}
-function stop() {
-  saveTime(); playing = null;
-  v.pause(); v.removeAttribute('src'); v.replaceChildren(); v.load();
-  $('player').hidden = true;
-}
-function reset(tab) {
-  say(''); page.replaceChildren(); scrollTo(0, 0);
-  if (tab) lastTab = tab;
-  if (tab) document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  return ++token;
-}
-function avatar(p, fn) {
-  const colors = ['#7205ff,#c04dff', '#0891b2,#7205ff', '#db2777,#7205ff', '#f59e0b,#db2777', '#059669,#0891b2'];
-  const n = el(fn ? 'button' : 'div', p.name[0].toUpperCase(), 'ava', fn);
-  n.style.background = 'linear-gradient(135deg,' + colors[profiles.indexOf(p) % colors.length] + ')';
-  return n;
-}
-function card(m, progress, sub) {
-  const b = el('button', '', 'card', () => detail(m));
-  const art = box('art', img(m.poster));
-  if (progress > 0 && progress < 1) { const bar = box('bar', el('i')); bar.firstChild.style.width = progress * 100 + '%'; art.append(bar); }
-  b.append(art, el('b', m.name), el('small', sub || String(m.releaseInfo || m.year || '')));
-  return b;
-}
-const slim = m => ({ id: m.id, type: m.type, name: m.name, poster: m.poster, releaseInfo: m.releaseInfo });
-const watching = () => Object.values(hist).sort((a, b) => b.at - a.at);
-const empty = () => box('', el('h1', 'Bora começar'), el('p', 'Instale um addon em Ajustes para ver o catálogo.'), el('button', 'Ir para Addons', 'p wide', addonsPage));
+const demo = [
+ {id:'d1',name:'Interestelar',type:'movie',year:2014,genre:'Ficção científica',poster:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',description:'Uma jornada além dos limites do espaço e do tempo.'},
+ {id:'d2',name:'A Origem',type:'movie',year:2010,genre:'Suspense',poster:'https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',description:'Um ladrão especializado em invadir sonhos recebe uma missão impossível.'},
+ {id:'d3',name:'Duna',type:'movie',year:2021,genre:'Ficção científica',poster:'https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg',description:'Uma história épica em um planeta desértico.'},
+ {id:'d4',name:'Batman',type:'movie',year:2022,genre:'Ação',poster:'https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg',description:'Uma investigação sombria nas ruas de Gotham.'},
+ {id:'d5',name:'Interestelar: universo',type:'movie',year:2014,genre:'Aventura',poster:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',description:'Explore o desconhecido.'},
+ {id:'d6',name:'Breaking Bad',type:'series',year:2008,genre:'Drama',poster:'https://image.tmdb.org/t/p/w500/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg',description:'Um professor de química toma decisões que mudam sua vida.'}
+];
 
-// ---------- Início
-function home() {
-  stop(); const t = reset('home');
-  const head = box('head', Object.assign(el('img'), { src: LOGO, alt: '' }), el('b', 'BRISA'), avatar(me, who));
-  if (!addons.length) return page.append(head, empty());
-  const hero = box('bleed'), rows = box('');
-  page.append(hero, rows);
-  const over = box('over', el('span'), avatar(me, who));
-  const seen = watching().slice(0, 10);
-  if (seen.length) rows.append(el('h2', 'Continuar assistindo'), box('strip', ...seen.map(h => card(h.meta, h.p, h.label))));
-  let heroDone = false;
-  const list = catalogs().filter(x => !needs(x.c));
-  if (!list.length) hero.replaceWith(head);
-  list.forEach((x, n) => {
-    const slot = box(''); rows.append(slot);
-    api(x.a, catPath(x.c)).then(d => {
-      if (t !== token) return;
-      const metas = d.metas || [];
-      if (!metas.length) return;
-      if (!heroDone) { heroDone = true; drawHero(hero, metas.slice(0, 6), over, t); }
-      const more = el('button', '›', 'more', () => { discover = { i: catalogs().findIndex(y => y.a === x.a && y.c === x.c) }; discoverPage(); });
-      slot.append(box('title', el('h2', x.name), more), box('strip', ...metas.slice(0, 20).map(m => card(m))));
-    }).catch(() => { if (t === token) slot.append(el('p', 'Falhou ao carregar: ' + x.name)); });
-  });
+let state = load();
+let page = 'home';
+let activeFilter = 'Todos';
+let currentItem = null;
+let catalogItems = [];
+let profile = state.profiles[state.activeProfile] || 'Principal';
+
+function load(){
+ try{
+  return Object.assign({
+   favorites:[],addons:[],profiles:['Principal'],activeProfile:'Principal',
+   history:[],catalogs:[]
+  },JSON.parse(localStorage.getItem(STORE)||'{}'));
+ }catch(e){
+  return {favorites:[],addons:[],profiles:['Principal'],activeProfile:'Principal',history:[],catalogs:[]};
+ }
 }
-function drawHero(hero, metas, over, t) {
-  const track = box('heroes'), dots = box('dots', ...metas.map((m, i) => el('i', '', i ? '' : 'on')));
-  for (const m of metas) {
-    const s = box('hero');
-    const fill = d => s.replaceChildren(...[
-      img(d.background || d.poster, 'bg'), img(d.logo, 'logo') || el('h1', d.name || m.name),
-      el('p', [typeName(m.type), (d.genres || [])[0], d.releaseInfo].filter(Boolean).join('  •  ')),
-      el('button', '▶ Ver agora', 'p', () => detail(m))].filter(Boolean));
-    fill(m); track.append(s);
-    fetchMeta(m).then(d => { if (t === token) fill({ ...m, ...d }); });
+function save(){localStorage.setItem(STORE,JSON.stringify(state))}
+function esc(s=''){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function notify(msg){
+ const el=document.createElement('div');
+ el.className='toast';el.textContent=msg;document.body.append(el);
+ setTimeout(()=>el.remove(),2500);
+}
+function go(p){
+ page=p;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+ render();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function allItems(){
+ const merged=[...demo,...catalogItems];
+ const seen=new Set();
+ return merged.filter(x=>{
+  const k=x.id||x.name;
+  if(seen.has(k))return false;seen.add(k);return true;
+ });
+}
+function card(x){
+ return `<article class="card" onclick="details('${esc(x.id)}')">
+ <div class="poster">${x.poster?`<img loading="lazy" src="${esc(x.poster)}" alt="" onerror="this.outerHTML='<div class=poster-placeholder>${esc(x.name)}</div>'">`:`<div class="poster-placeholder">${esc(x.name)}</div>`}</div>
+ <div class="card-title">${esc(x.name)}</div>
+ <div class="card-sub">${esc(x.year||'')} ${x.type==='series'?'· Série':'· Filme'}</div>
+ </article>`;
+}
+function grid(items){
+ return items.length?`<div class="grid">${items.map(card).join('')}</div>`:
+ `<div class="empty"><div class="symbol">⌕</div><strong>Nada por aqui ainda</strong><p>Adicione catálogos ou experimente outra pesquisa.</p></div>`;
+}
+function render(){
+ const app=$('#app');
+ if(page==='home'){
+  const featured=demo[0];
+  app.innerHTML=`
+   <section class="hero" style="--hero-image:url('${featured.poster}')">
+    <div class="hero-content">
+     <div class="eyebrow">Uma experiência para descobrir</div>
+     <h1>${esc(featured.name)}</h1>
+     <p>${esc(featured.description)}</p>
+     <div class="hero-actions">
+      <button class="primary" onclick="details('d1')">＋ Ver detalhes</button>
+      <button class="secondary" onclick="toggleFavorite('d1')">♡ Minha lista</button>
+     </div>
+    </div>
+   </section>
+   <div class="section-head"><h2>Em destaque</h2><button class="small-link" onclick="go('discover')">Ver tudo</button></div>
+   ${grid(demo.slice(0,3))}
+   <div class="section-head"><h2>Continue descobrindo</h2><button class="small-link" onclick="go('discover')">Explorar</button></div>
+   ${grid(demo.slice(3))}
+   ${state.addons.length?'<h2>Seus catálogos</h2><div class="chips">'+state.addons.map(a=>`<span class="pill">${esc(a.name)}</span>`).join('')+'</div>':''}
+  `;
+ }else if(page==='discover'){
+  app.innerHTML=`
+   <h1>Descobrir</h1><p>Encontre algo novo para assistir.</p>
+   <input id="search" class="search" placeholder="Buscar filmes, séries..." oninput="searchItems(this.value)">
+   <div class="chips">
+    ${['Todos','Filmes','Séries'].map(f=>`<button class="${activeFilter===f?'active':''}" onclick="filterItems('${f}')">${f}</button>`).join('')}
+   </div>
+   <div id="results" style="margin-top:20px">${grid(filtered(allItems()))}</div>
+  `;
+ }else if(page==='library'){
+  const items=allItems().filter(x=>state.favorites.includes(x.id));
+  app.innerHTML=`<h1>Minha lista</h1><p>Seus títulos guardados em um só lugar.</p>${grid(items)}`;
+ }else if(page==='settings'){
+  app.innerHTML=`
+   <h1>Ajustes</h1><p>Personalize sua experiência.</p>
+   <h2>Catálogos</h2>
+   <div class="setting"><div><strong>Meus addons</strong><small>${state.addons.length} endereço(s) adicionado(s)</small></div><button class="action" onclick="addonsPage()">Gerenciar</button></div>
+   <div class="setting"><div><strong>Adicionar catálogo</strong><small>Conecte um addon compatível com Stremio.</small></div><button class="action" onclick="addAddon()">Adicionar</button></div>
+   <h2>Perfis</h2>
+   <div class="setting"><div><strong>${esc(profile)}</strong><small>Perfil ativo</small></div><button class="action" onclick="openProfiles()">Trocar</button></div>
+   <div class="setting"><div><strong>Gerenciar perfis</strong><small>Crie um perfil para cada pessoa.</small></div><button class="action" onclick="openProfiles()">Abrir</button></div>
+   <h2>Dados</h2>
+   <div class="setting"><div><strong>Exportar backup</strong><small>Salve suas configurações.</small></div><button class="action" onclick="backup()">Exportar</button></div>
+   <div class="setting"><div><strong>Importar backup</strong><small>Restaure dados salvos.</small></div><button class="action" onclick="$('#backupFile').click()">Importar</button></div>
+   <input id="backupFile" type="file" accept="application/json" hidden onchange="restoreBackup(this)">
+   <div class="setting"><div><strong>Sobre o Brisa</strong><small>Seu espaço para descobrir o que assistir.</small></div><span class="pill">2.0</span></div>
+  `;
+ }
+}
+function filtered(items){
+ return items.filter(x=>activeFilter==='Todos'||
+ (activeFilter==='Filmes'&&x.type!=='series')||
+ (activeFilter==='Séries'&&x.type==='series'));
+}
+function filterItems(f){
+ activeFilter=f;render();
+}
+function searchItems(q){
+ const term=q.toLowerCase();
+ const items=filtered(allItems()).filter(x=>x.name.toLowerCase().includes(term));
+ $('#results').innerHTML=grid(items);
+}
+function details(id){
+ const x=allItems().find(i=>i.id===id);
+ if(!x)return;
+ currentItem=x;
+ const favorite=state.favorites.includes(id);
+ showModal(`
+  <button class="close" onclick="closeModal()">✕</button>
+  <div class="detail-top">
+   <img class="detail-poster" src="${esc(x.poster||'')}" onerror="this.style.display='none'">
+   <div><span class="eyebrow">${x.type==='series'?'SÉRIE':'FILME'}</span>
+    <h2>${esc(x.name)}</h2><span class="pill">${esc(x.year||'')}</span>
+    <p>${esc(x.genre||'')}</p>
+   </div>
+  </div>
+  <p class="detail-description">${esc(x.description||'Sem descrição disponível.')}</p>
+  <div class="hero-actions">
+   <button class="primary" onclick="findStreams()">▶ Assistir</button>
+   <button class="secondary" onclick="toggleFavorite('${esc(id)}');details('${esc(id)}')">${favorite?'♥ Na minha lista':'♡ Minha lista'}</button>
+  </div>
+  <h2>Fontes disponíveis</h2>
+  <p>As fontes de reprodução dependem dos addons conectados.</p>
+ `);
+}
+function toggleFavorite(id){
+ if(state.favorites.includes(id))state.favorites=state.favorites.filter(x=>x!==id);
+ else state.favorites.push(id);
+ save();notify('Lista atualizada');
+ if(page==='library')render();
+}
+function showModal(html){
+ $('#modal').hidden=false;
+ $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`;
+}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+function addAddon(){
+ showModal(`
+  <button class="close" onclick="closeModal()">✕</button>
+  <h2>Adicionar catálogo</h2>
+  <p>Insira o endereço do manifesto JSON de um addon compatível com Stremio.</p>
+  <label>Endereço do addon</label>
+  <input id="addonUrl" class="field" placeholder="https://exemplo.com/manifest.json">
+  <button class="primary" style="width:100%" onclick="installAddon()">Conectar addon</button>
+ `);
+}
+async function installAddon(){
+ let url=$('#addonUrl').value.trim();
+ if(!/^https?:\/\//i.test(url)){notify('Insira um endereço válido');return}
+ try{
+  const response=await fetch(url);
+  if(!response.ok)throw Error('Não foi possível acessar o addon');
+  const manifest=await response.json();
+  if(!manifest.id||!manifest.name)throw Error('Manifesto inválido');
+  const base=url.replace(/\/manifest\.json.*$/,'');
+  if(!state.addons.some(a=>a.url===url)){
+   state.addons.push({id:manifest.id,name:manifest.name,url,base,types:manifest.types||[],catalogs:manifest.catalogs||[]});
   }
-  track.onscroll = () => { const i = Math.round(track.scrollLeft / track.clientWidth); [...dots.children].forEach((d, j) => d.classList.toggle('on', i === j)); };
-  hero.append(track, dots, over);
+  save();closeModal();notify('Addon conectado!');
+  await loadCatalogs();
+  go('home');
+ }catch(e){notify('Falha ao conectar: '+e.message)}
 }
-async function fetchMeta(m) {
-  for (const a of addons.filter(a => supports(a, 'meta', m.type, m.id))) {
-    try { const d = await api(a, 'meta/' + enc(m.type) + '/' + enc(m.id)); if (d.meta) return d.meta; } catch (e) {}
-  }
-  return m;
-}
-
-// ---------- Descobrir e busca
-function discoverPage() {
-  stop(); reset('discover');
-  if (!addons.length) return page.append(empty());
-  const all = catalogs(), grid = box('grid'), info = el('p'), more = el('button', 'Carregar mais', 'wide');
-  const q = el('input'); q.type = 'search'; q.placeholder = 'Buscar filme ou série'; q.enterKeyHint = 'search'; q.value = discover.q || '';
-  q.onkeydown = e => { if (e.key === 'Enter') { q.blur(); discover.q = q.value.trim(); discoverPage(); } };
-  page.append(el('h1', 'Descobrir'), q);
-  const t = token;
-  more.hidden = true;
-  const add = (metas) => grid.append(...metas.map(m => card(m)));
-  if (discover.q) {
-    page.append(el('button', '✕ Limpar busca', 'wide', () => { discover.q = ''; discoverPage(); }), info, grid);
-    const can = all.filter(x => extra(x.c, 'search') || (x.c.extraSupported || []).includes('search'));
-    info.textContent = can.length ? 'Buscando…' : 'Nenhum addon instalado tem busca.';
-    const ids = new Set();
-    Promise.all(can.map(x => api(x.a, catPath(x.c, ['search=' + enc(discover.q)])).then(d => {
-      if (t !== token) return;
-      add((d.metas || []).filter(m => !ids.has(m.id) && ids.add(m.id)));
-    }).catch(() => {}))).then(() => { if (t === token && can.length) info.textContent = ids.size + ' resultado(s)'; });
-    return;
-  }
-  if (!all.length) return page.append(el('p', 'Os addons instalados não têm catálogo.'));
-  if (!all[discover.i]) discover = { i: 0 };
-  const x = all[discover.i], sel = el('select'), genre = el('select');
-  all.forEach((y, i) => { const o = el('option', y.name); o.value = i; sel.append(o); });
-  sel.value = discover.i;
-  sel.onchange = () => { discover = { i: +sel.value }; discoverPage(); };
-  const g = extra(x.c, 'genre'), options = g?.options || x.c.genres || [];
-  if (!g?.isRequired) { const o = el('option', 'Todos os gêneros'); o.value = ''; genre.append(o); }
-  options.forEach(n => genre.append(el('option', n)));
-  if (discover.g) genre.value = discover.g;
-  genre.onchange = () => { discover.g = genre.value; discoverPage(); };
-  page.append(box('row', sel, options.length ? genre : null), info, grid, more);
-  let skip = 0;
-  const next = () => {
-    const args = [];
-    if (options.length && genre.value) args.push('genre=' + enc(genre.value));
-    if (skip) args.push('skip=' + skip);
-    more.disabled = true; if (!skip) info.textContent = 'Carregando…';
-    api(x.a, catPath(x.c, args)).then(d => {
-      if (t !== token) return;
-      const metas = d.metas || [];
-      add(metas); skip += metas.length; info.textContent = skip ? '' : 'Nada encontrado.';
-      more.disabled = false; more.hidden = !metas.length || !extra(x.c, 'skip');
-    }).catch(() => { if (t === token) info.textContent = 'Falhou ao carregar.'; });
-  };
-  more.onclick = next; next();
-}
-
-// ---------- Minha lista
-function library() {
-  stop(); reset('library');
-  page.append(el('h1', 'Minha lista'));
-  const want = Object.values(saved).reverse(), seen = watching();
-  if (!want.length && !seen.length) page.append(el('p', 'O que você assistir ou salvar aparece aqui.'));
-  if (seen.length) page.append(el('h2', 'Assistindo'), box('grid', ...seen.map(h => card(h.meta, h.p, h.label))));
-  if (want.length) page.append(el('h2', 'Quero ver'), box('grid', ...want.map(m => card(m))));
-}
-
-// ---------- Ajustes
-function opt(icon, title, sub, fn) {
-  const b = el('button', '', 'opt', fn), i = el('i', icon), d = box('', el('span', title), el('small', sub));
-  b.append(i, d); return b;
-}
-function toggle(icon, title, k) {
-  return opt(icon, title, prefs[k] ? 'Ligado' : 'Desligado', () => { prefs[k] = !prefs[k]; store(key('prefs'), prefs); settings(); });
-}
-function settings() {
-  stop(); reset('settings');
-  const prof = opt('', me.name, 'Trocar ou criar perfil', who); prof.firstChild.replaceWith(avatar(me));
-  page.append(el('h1', 'Ajustes'), box('group', prof),
-    box('group', opt('＋', 'Addons', addons.length + ' instalado(s)', addonsPage)),
-    box('group', toggle('▶', 'Próximo episódio automático', 'next'), toggle('≡', 'Legendas em português', 'subs')),
-    box('group', opt('⇪', 'Backup', 'Copiar ou restaurar seus dados', backup),
-      opt('⌫', 'Limpar histórico', 'Só deste perfil', () => { if (confirm('Limpar o histórico de ' + me.name + '?')) { hist = {}; store(key('hist'), hist); say('Histórico limpo.'); } })),
-    el('p', 'Brisa 2.0 · feito por você'));
-}
-function addonsPage() {
-  stop(); reset('settings');
-  const input = el('input'); input.placeholder = 'https://.../manifest.json'; input.autocapitalize = 'off';
-  const add = el('button', 'Instalar addon', 'p wide', async () => {
-    const url = input.value.trim().replace(/^stremio:\/\//i, 'https://');
-    if (!safe(url) || !/\/manifest\.json(\?.*)?$/.test(url)) return say('O link precisa ser https e terminar em manifest.json.');
-    say('Instalando…');
-    try {
-      const manifest = await json(url);
-      if (!manifest.id || !manifest.resources) throw 0;
-      addons = addons.filter(a => a.url !== url).concat({ url, manifest });
-      store('brisa.addons', addons); addonsPage();
-    } catch (e) { say('Não consegui ler esse addon.'); }
-  });
-  page.append(el('h1', 'Addons'), input, add);
-  if (addons.length) page.append(box('group', ...addons.map(a => opt('✕', a.manifest.name || a.url, 'Toque para remover', () => {
-    if (confirm('Remover ' + a.manifest.name + '?')) { addons = addons.filter(x => x !== a); store('brisa.addons', addons); addonsPage(); }
-  }))));
-}
-function backup() {
-  stop(); reset('settings');
-  const area = el('textarea'); area.rows = 6; area.placeholder = 'Cole aqui o backup para restaurar';
-  page.append(el('h1', 'Backup'),
-    el('button', 'Copiar meus dados', 'p wide', () => {
-      const data = {};
-      Object.keys(localStorage).filter(k => k.startsWith('brisa.')).forEach(k => data[k] = localStorage.getItem(k));
-      const text = JSON.stringify(data);
-      navigator.clipboard.writeText(text).then(() => say('Copiado! Cole nas Notas.'), () => { area.value = text; area.select(); say('Copie o texto abaixo.'); });
-    }),
-    area, el('button', 'Restaurar', 'wide', () => {
-      try {
-        const data = JSON.parse(area.value), keys = Object.keys(data).filter(k => k.startsWith('brisa.'));
-        if (!keys.length) throw 0;
-        keys.forEach(k => localStorage.setItem(k, data[k])); location.reload();
-      } catch (e) { say('Backup inválido.'); }
+async function loadCatalogs(){
+ catalogItems=[];
+ for(const addon of state.addons){
+  for(const cat of (addon.catalogs||[])){
+   try{
+    const type=cat.type||'movie';
+    const url=`${addon.base}/catalog/${type}/${cat.id}.json`;
+    const res=await fetch(url);
+    if(!res.ok)continue;
+    const data=await res.json();
+    (data.metas||[]).forEach(m=>catalogItems.push({
+     id:m.id,name:m.name||'Sem título',type:m.type||type,
+     year:m.releaseInfo||'',poster:m.poster||m.background,
+     description:m.description||'',genre:(m.genres||[]).join(', '),
+     addon:addon.name
     }));
-}
-function who() {
-  stop(); reset('settings');
-  const faces = box('faces', ...profiles.map(p => {
-    const b = el('button', '', 'face', () => { me = p; store('brisa.me', p.id); loadProfile(); home(); });
-    b.append(avatar(p), el('span', p.name)); return b;
-  }));
-  const input = el('input'); input.placeholder = 'Nome do novo perfil'; input.maxLength = 16;
-  const wrap = box('who', Object.assign(el('img'), { src: LOGO, alt: '', width: 80 }), el('h1', 'Quem tá assistindo?'), faces, input,
-    el('button', 'Criar perfil', 'p wide', () => {
-      const name = input.value.trim(); if (!name) return;
-      profiles.push({ id: 'p' + Date.now(), name }); store('brisa.profiles', profiles); who();
-    }));
-  if (me.id) wrap.append(el('button', 'Apagar perfil ' + me.name, 'wide', () => {
-    if (!confirm('Apagar o perfil ' + me.name + '?')) return;
-    ['hist', 'saved', 'prefs'].forEach(k => localStorage.removeItem(key(k)));
-    profiles = profiles.filter(p => p !== me); store('brisa.profiles', profiles);
-    me = profiles[0]; store('brisa.me', me.id); loadProfile(); who();
-  }));
-  page.append(wrap);
-}
-
-// ---------- Série ou filme
-const label = e => (e.episode || e.number ? 'T' + (e.season ?? 1) + 'E' + (e.episode || e.number) : '');
-const fullLabel = e => [label(e), e.title || e.name].filter(Boolean).join(' · ');
-async function detail(m) {
-  stop(); const t = reset();
-  say('Carregando…');
-  const meta = await fetchMeta(m);
-  if (t !== token) return;
-  say('');
-  const info = slim({ id: m.id, type: m.type, name: meta.name || m.name, poster: meta.poster || m.poster, releaseInfo: meta.releaseInfo });
-  const eps = (meta.videos || []).slice().sort((a, b) =>
-    ((a.season || 999) - (b.season || 999)) || ((a.episode || a.number || 0) - (b.episode || b.number || 0)));
-  const h = hist[m.id], list = eps.length ? eps : [{ id: m.id }];
-  let at = h ? list.findIndex(e => e.id === h.video) : -1;
-  const resume = at >= 0;
-  if (at < 0) at = Math.max(0, list.findIndex(e => e.season !== 0));
-  const back = el('button', '‹', 'round', () => lastTab === 'discover' ? discoverPage() : tabs[lastTab]());
-  const save = el('button', saved[m.id] ? '✓' : '＋', 'round', () => {
-    if (saved[m.id]) delete saved[m.id]; else saved[m.id] = info;
-    store(key('saved'), saved); save.textContent = saved[m.id] ? '✓' : '＋';
-  });
-  const top = box('hero', img(meta.background || info.poster, 'bg'), img(meta.logo, 'logo') || el('h1', info.name),
-    el('p', (meta.genres || []).slice(0, 3).join('  •  ')));
-  const tags = box('meta', ...[meta.releaseInfo, meta.runtime, meta.imdbRating && '★ ' + meta.imdbRating].filter(Boolean).map(x => el('span', String(x))));
-  const people = [].concat(meta.cast || []).slice(0, 12);
-  page.append(box('bleed', top, box('over', back, save)),
-    el('button', '▶ ' + (resume ? 'Retomar ' : 'Assistir ') + label(list[at]), 'p wide', () => sources(info, list, at)),
-    tags);
-  if (meta.director?.length) page.append(el('p', 'Direção: ' + [].concat(meta.director).join(', ')));
-  page.append(el('p', meta.description || ''));
-  if (people.length) page.append(el('h2', 'Elenco'), box('chips', ...people.map(n => el('span', String(n), 'group'))));
-  if (!eps.length) return;
-  const chips = box('chips'), find = el('input'), cards = box('');
-  let season = list[at].season ?? 1;
-  find.placeholder = 'Procurar episódio';
-  const draw = () => {
-    const term = find.value.trim().toLowerCase();
-    [...chips.children].forEach(c => c.classList.toggle('on', c.dataset.s === String(season)));
-    cards.replaceChildren(...eps.map((e, i) => [e, i])
-      .filter(([e]) => String(e.season ?? 1) === String(season) && (fullLabel(e) + ' ' + (e.overview || '')).toLowerCase().includes(term))
-      .map(([e, i]) => {
-        const p = h?.eps?.[e.id]?.p ?? (h?.video === e.id ? h.p : 0);
-        const th = box('th', img(e.thumbnail));
-        if (p > 0 && p < 1) { const bar = box('bar', el('i')); bar.firstChild.style.width = p * 100 + '%'; th.append(bar); }
-        const date = e.released ? new Date(e.released).toLocaleDateString('pt-BR') : '';
-        const b = el('button', '', 'ep', () => sources(info, eps, i));
-        b.append(th, box('tx', el('b', (e.episode || e.number || i + 1) + '. ' + (e.title || e.name || '')),
-          el('small', ' ' + [date, p === 1 ? '✓ Visto' : ''].filter(Boolean).join(' · ')), el('span', e.overview || e.description || '', 'd')));
-        return b;
-      }));
-  };
-  [...new Set(eps.map(e => e.season ?? 1))].forEach(s => {
-    const c = el('button', s === 0 ? 'Especiais' : 'Temporada ' + s, '', () => { season = s; draw(); });
-    c.dataset.s = s; chips.append(c);
-  });
-  find.oninput = draw;
-  page.append(el('h2', 'Episódios'), chips, find, cards); draw();
-}
-
-// ---------- Fontes e player
-async function streamsFor(type, id) {
-  const found = await Promise.all(addons.filter(a => supports(a, 'stream', type, id)).map(a =>
-    api(a, 'stream/' + enc(type) + '/' + enc(id))
-      .then(d => (d.streams || []).map(s => ({ ...s, from: a.manifest.name })))
-      .catch(() => [])));
-  return found.flat();
-}
-async function sources(info, eps, i, group) {
-  saveTime();
-  const t = reset();
-  say('Procurando fontes…');
-  const all = await streamsFor(info.type, eps[i].id);
-  if (t !== token) return;
-  // Só links diretos: torrent não toca no navegador.
-  const ok = all.filter(s => safe(s.url));
-  say(ok.length ? '' : all.length ? 'As fontes encontradas não tocam no Brisa (ex.: torrent).' : 'Nenhuma fonte encontrada.');
-  page.append(el('button', '‹ Voltar', 'wide', () => detail(info)), el('h2', 'Fontes ' + label(eps[i])),
-    ...ok.map(s => el('button', (s.from || '') + ' · ' + (s.name || '') + ' ' + (s.title || s.description || ''), 'item', () => play(info, eps, i, s))));
-  if (group !== undefined && ok.length) play(info, eps, i, ok.find(s => s.behaviorHints?.bingeGroup === group) || ok[0]);
-}
-function play(info, eps, i, s) {
-  saveTime();
-  const e = eps[i], h = hist[info.id];
-  playing = { info, eps, i, group: s.behaviorHints?.bingeGroup ?? null };
-  $('player').hidden = false;
-  $('now').textContent = [info.name, fullLabel(e)].filter(Boolean).join(' · ');
-  $('prev').disabled = i === 0;
-  $('next').disabled = i === eps.length - 1;
-  v.replaceChildren();
-  v.src = s.url;
-  const start = h?.eps?.[e.id]?.t ?? (h?.video === e.id ? h.t : 0);
-  v.onloadedmetadata = () => { if (start) v.currentTime = start; };
-  v.play().catch(() => {});
-  hist[info.id] = { meta: info, video: e.id, label: label(e) || 'Filme', t: start, p: h?.eps?.[e.id]?.p || 0, eps: h?.eps || {}, at: Date.now() };
-  store(key('hist'), hist);
-  scrollTo(0, 0);
-  if (prefs.subs) subtitles(info.type, e.id, playing);
-}
-async function subtitles(type, id, mine) {
-  for (const a of addons.filter(a => supports(a, 'subtitles', type, id))) {
-    try {
-      const d = await api(a, 'subtitles/' + enc(type) + '/' + enc(id));
-      const s = (d.subtitles || []).find(x => /^(pob|pt|por|pt-br)$/i.test(x.lang) && safe(x.url));
-      if (!s) continue;
-      let text = await (await fetch(s.url)).text();
-      if (playing !== mine) return;
-      if (!text.startsWith('WEBVTT')) text = 'WEBVTT\n\n' + text.replace(/(\d\d:\d\d:\d\d),(\d{3})/g, '$1.$2');
-      const tr = el('track');
-      tr.kind = 'subtitles'; tr.label = 'Português'; tr.srclang = 'pt';
-      tr.src = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
-      v.append(tr); tr.track.mode = 'showing';
-      return;
-    } catch (e) {}
+   }catch(e){console.warn('Catálogo indisponível',e)}
   }
+ }
+ if(page==='home'||page==='discover')render();
 }
-const go = d => { if (!playing) return; const { info, eps, i, group } = playing; if (eps[i + d]) sources(info, eps, i + d, group); };
-v.ontimeupdate = () => { if (Date.now() - lastSave > 5000) { lastSave = Date.now(); saveTime(); } };
-v.onpause = saveTime;
-v.onended = () => { saveTime(); if (prefs.next) go(1); };
-v.onerror = () => { if (v.getAttribute('src')) say('Não consegui tocar essa fonte. Tente outra (MP4 ou HLS).'); };
-addEventListener('pagehide', saveTime);
-$('prev').onclick = () => go(-1);
-$('next').onclick = () => go(1);
-$('close').onclick = () => { if (playing) detail(playing.info); };
-const tabs = { home, discover: () => { discover = {}; discoverPage(); }, library, settings };
-document.querySelectorAll('nav button').forEach(b => b.onclick = tabs[b.dataset.t]);
-loadProfile();
-if (profiles.length > 1) who(); else home();
-// Instala o Cinemeta (catálogo e busca) uma única vez.
-(async () => {
-  const url = 'https://v3-cinemeta.strem.io/manifest.json';
-  if (load('brisa.cinemeta', false) || addons.some(a => a.url === url)) return;
-  try {
-    const manifest = await json(url);
-    addons = addons.concat({ url, manifest });
-    store('brisa.addons', addons); store('brisa.cinemeta', true);
-    if (lastTab === 'home' && !playing && profiles.length === 1) home();
-  } catch (e) {}
-})();
+function addonsPage(){
+ showModal(`
+  <button class="close" onclick="closeModal()">✕</button>
+  <h2>Meus addons</h2>
+  ${state.addons.length?state.addons.map((a,i)=>`
+   <div class="setting"><div><strong>${esc(a.name)}</strong><small>${esc(a.url)}</small></div>
+   <button class="action" onclick="removeAddon(${i})">Remover</button></div>`).join(''):'<p>Nenhum addon conectado.</p>'}
+  <button class="primary" style="width:100%;margin-top:18px" onclick="addAddon()">＋ Adicionar addon</button>
+ `);
+}
+function removeAddon(i){
+ state.addons.splice(i,1);save();closeModal();loadCatalogs();addonsPage();
+}
+function openProfiles(){
+ showModal(`
+  <button class="close" onclick="closeModal()">✕</button>
+  <h2>Quem está assistindo?</h2>
+  ${state.profiles.map(p=>`<div class="setting"><strong>${esc(p)}</strong><button class="action" onclick="selectProfile('${esc(p)}')">${p===profile?'Ativo':'Selecionar'}</button></div>`).join('')}
+  <h2>Novo perfil</h2>
+  <input class="field" id="newProfile" placeholder="Nome do perfil">
+  <button class="primary" style="width:100%" onclick="createProfile()">Criar perfil</button>
+ `);
+}
+function selectProfile(p){
+ profile=p;state.activeProfile=p;save();closeModal();render();notify('Perfil alterado');
+}
+function createProfile(){
+ const p=$('#newProfile').value.trim();
+ if(!p)return notify('Digite um nome');
+ if(state.profiles.includes(p))return notify('Esse perfil já existe');
+ state.profiles.push(p);save();openProfiles();
+}
+function backup(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='brisa-backup.json';a.click();
+ URL.revokeObjectURL(url);
+}
+function restoreBackup(input){
+ const file=input.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!data||!Array.isArray(data.profiles)||!Array.isArray(data.addons))throw Error();
+   state=Object.assign(state,data);save();loadCatalogs();render();notify('Backup restaurado');
+  }catch(e){notify('Arquivo de backup inválido')}
+ };
+ reader.readAsText(file);
+}
+async function findStreams(){
+ if(!currentItem)return;
+ const item=currentItem;
+ const streams=[];
+ for(const addon of state.addons){
+  try{
+   const type=item.type||'movie';
+   const url=`${addon.base}/stream/${type}/${encodeURIComponent(item.id)}.json`;
+   const res=await fetch(url);
+   if(!res.ok)continue;
+   const data=await res.json();
+   (data.streams||[]).forEach(s=>{if(s.url)streams.push({name:s.title||s.name||addon.name,url:s.url})});
+  }catch(e){}
+ }
+ if(!streams.length){
+  notify('Nenhuma fonte encontrada nos addons conectados');
+  return;
+ }
+ showModal(`
+  <button class="close" onclick="closeModal()">✕</button>
+  <h2>Escolha uma fonte</h2>
+  ${streams.map((s,i)=>`<div class="setting"><div><strong>${esc(s.name)}</strong></div><button class="action" onclick="play('${encodeURIComponent(s.url)}')">▶ Reproduzir</button></div>`).join('')}
+ `);
+}
+function play(encoded){
+ const url=decodeURIComponent(encoded);
+ closeModal();
+ const video=$('#video');
+ video.src=url;
+ $('#player').hidden=false;
+ video.play().catch(()=>notify('Toque em reproduzir para iniciar'));
+ state.history.unshift({id:currentItem?.id,date:Date.now()});
+ state.history=state.history.slice(0,50);save();
+}
+function closePlayer(){
+ const video=$('#video');video.pause();video.removeAttribute('src');video.load();
+ $('#player').hidden=true;
+}
+render();
+loadCatalogs();
 </script>
 </body>
 </html>
