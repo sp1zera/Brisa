@@ -733,17 +733,33 @@ v.onplay = () => { $('pp').textContent = '❚❚'; wake(); };
 v.onpause = () => { $('pp').textContent = '▶'; $('player').classList.remove('clean'); saveTime(); };
 v.onended = () => { saveTime(); if (prefs.next) go(1); };
 v.onerror = () => {
-  if (v.getAttribute('src') && !playing) return $('perr').textContent = 'O teste não tocou (erro ' + (v.error?.code ?? '?') + '). Confira a internet.';
+  // Ignora erros atrasados se o vídeo já está tocando.
+  if (!v.paused && v.readyState >= 2) return;
+
+  if (v.getAttribute('src') && !playing) {
+    $('perr').textContent = 'O teste não tocou (erro ' + (v.error?.code ?? '?') + '). Confira a internet.';
+    return;
+  }
+
   if (!v.getAttribute('src') || !playing) return;
+
   const s = current, h = s.behaviorHints || {};
   const why = [null, 'interrompido', 'rede', 'formato não suportado (decodificação)', 'formato ou link não suportado'][v.error?.code] || 'desconhecido';
   const type = (/\.(mp4|m3u8|mkv|avi|webm)/i.exec((h.filename || '') + ' ' + s.url) || [])[1] || '?';
   const info = 'Erro ' + (v.error?.code ?? '?') + ': ' + why + ' · tipo ' + type + (h.proxyHeaders ? ' · exige cabeçalhos' : '') + (h.notWebReady ? ' · não é pra web' : '');
+
   const next = queue.find(x => !tried.has(x));
+  if (next && tried.size < 5) {
+    $('perr').textContent = '';
+    const { info: m, eps, i } = playing;
+    play(m, eps, i, next);
+    return;
+  }
+
+  $('perr').textContent = info;
   wake();
-  if (next && tried.size < 5) { const { info: m, eps, i } = playing; play(m, eps, i, next); $('perr').textContent = info + '. Tentando outra fonte…'; }
-  else $('perr').textContent = info;
 };
+
 addEventListener('pagehide', saveTime);
 $('player').onclick = e => {
   if (e.target === v || e.target.classList.contains('ui')) { if ($('player').classList.contains('clean')) wake(); else $('player').classList.add('clean'); }
